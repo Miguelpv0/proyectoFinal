@@ -101,3 +101,4 @@ CREATE TABLE route_participants (
 | `POST` | `/api/rutas/:id/join` | Requerida (JWT) | Inscribe al usuario en una carrera |
 | `DELETE` | `/api/rutas/:id/join` | Requerida (JWT) | Cancela la inscripción del usuario |
 
+# Proyecto-Miguel-Traza-Web
