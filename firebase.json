@@ -1,0 +1,23 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "**/.*",
+      "**/node_modules/**",
+      "docs/**",
+      "tests/**",
+      "eslint.config.js",
+      "firebase.json",
+      "firestore.rules",
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      "scripts/**",
+      "clave-servicio.json",
+      "*-firebase-adminsdk-*.json"
+    ]
+  }
+}

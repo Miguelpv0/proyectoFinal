@@ -1,0 +1,41 @@
+/* Página para crear y editar actividades */
+
+@import url("../../components/mapa/mapa.css");
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(340px, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.panel {
+  align-self: start;
+  display: grid;
+  gap: .85rem;
+  padding: 1.6rem;
+  border-radius: 16px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+
+form .btn {
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .studio {
+    grid-template-columns: 1fr;
+  }
+}
+
+.edit-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  padding: .7rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--acc2);
+  background: color-mix(in srgb, var(--acc2) 14%, transparent);
+}

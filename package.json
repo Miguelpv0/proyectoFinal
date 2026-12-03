@@ -1,31 +1,22 @@
 {
   "name": "traza-running-platform",
-  "version": "1.0.0",
-  "description": "TRAZA - Plataforma Comunitaria de Running y Rutas con Geolocalización y Autenticación Segura",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TRAZA - Sistema web para la gestión integral de carreras de running (Firebase)",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "npx --yes http-server -p 3000 -c-1 .",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "lint": "eslint .",
+    "reglas": "npx --yes firebase-tools deploy --only firestore:rules",
+    "deploy": "npx --yes firebase-tools deploy",
+    "admin": "node scripts/admin.mjs"
   },
-  "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "cookie-parser": "^1.4.6",
-    "cors": "^2.8.5",
-    "express": "^4.19.2",
-    "express-rate-limit": "^7.2.0",
-    "firebase": "^13.4.0",
-    "helmet": "^7.1.0",
-    "jsonwebtoken": "^9.0.2"
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "firebase-admin": "^14.5.1",
+    "globals": "^17.15.0"
   },
-  "keywords": [
-    "running",
-    "routes",
-    "leaflet",
-    "auth",
-    "jwt",
-    "bcrypt",
-    "fullstack"
-  ],
-  "author": "TRAZA Dev Team",
   "license": "MIT"
 }

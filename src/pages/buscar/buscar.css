@@ -1,0 +1,91 @@
+/* Página de búsqueda por ciudad o municipio */
+
+.search-panel {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.search-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+}
+
+.search-input-wrap {
+  position: relative;
+  flex: 1 1 300px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mut);
+  pointer-events: none;
+}
+
+.search-input-wrap input {
+  padding-left: 2.8rem;
+}
+
+.filter-select {
+  min-height: 48px;
+  padding: .7rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--txt);
+  font: 600 .9rem "Public Sans", sans-serif;
+  cursor: pointer;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.chip-label {
+  font-size: .92rem;
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.chip-btn {
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--txt);
+  font: 600 .9rem "Public Sans", sans-serif;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--acc2);
+  color: var(--acc2);
+}
+
+.chip-btn.active {
+  background: var(--acc2);
+  color: var(--btn-txt, #fff);
+  border-color: var(--acc2);
+}
+
+.chip-highlight {
+  border-color: var(--acc2);
+  color: var(--acc2);
+}
+
+.search-count {
+  font-size: .92rem;
+}

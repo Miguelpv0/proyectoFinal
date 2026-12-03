@@ -1,0 +1,16 @@
+/* ============================================================================
+   ESTILOS GLOBALES DE TRAZA
+   Los cargan todas las páginas. Cada página agrega además su propia hoja
+   (src/pages/<pagina>/<pagina>.css), que importa los componentes que necesite.
+   ============================================================================ */
+
+@import url("../../themes/variables.css");
+@import url("base.css");
+@import url("animaciones.css");
+
+@import url("botones.css");
+@import url("formularios.css");
+@import url("avisos.css");
+@import url("tarjetas.css");
+
+@import url("../../components/cabecera/cabecera.css");

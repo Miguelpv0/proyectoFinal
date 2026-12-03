@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buscar actividades | TRAZA</title>
+  <meta name="description" content="Busca carreras y entrenamientos de running por ciudad o municipio.">
+  <meta name="theme-color" content="#0b0f19">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Public+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="../../themes/tema-inicial.js"></script>
+  <link rel="stylesheet" href="../../assets/styles/global.css">
+  <link rel="stylesheet" href="buscar.css">
+  <script type="module" src="buscar.js"></script>
+</head>
+
+<body>
+  <header id="cabecera"></header>
+
+  <main>
+    <!-- RF-06: Búsqueda por ciudad o municipio -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-header">
+          <h2>Buscar actividades</h2>
+          <p class="lead">Encuentra carreras y entrenamientos por ciudad o municipio.</p>
+        </div>
+
+        <div class="search-panel">
+          <div class="search-inputs">
+            <div class="search-input-wrap">
+              <span class="search-icon"><i data-icono="buscar"></i></span>
+              <input id="searchInput" type="search" placeholder="Escribe una ciudad o municipio..." autocomplete="off"
+                aria-label="Ciudad o municipio">
+            </div>
+            <select id="filtroTipo" class="filter-select" aria-label="Tipo de actividad">
+              <option value="">Todos los tipos</option>
+            </select>
+            <button class="btn sm ghost" id="btnResetSearch" type="button">Limpiar</button>
+          </div>
+
+          <div class="quick-chips">
+            <span class="chip-label">Sugerencias:</span>
+            <button type="button" class="chip-btn" data-search="Florencia">Florencia</button>
+            <button type="button" class="chip-btn" data-search="Bogotá">Bogotá</button>
+            <button type="button" class="chip-btn" data-search="Medellín">Medellín</button>
+            <button type="button" class="chip-btn" data-search="Cali">Cali</button>
+            <button type="button" class="chip-btn chip-highlight" id="chipUserCity"><i data-icono="pin"></i> Mi ciudad</button>
+          </div>
+
+          <p id="searchCount" class="mut search-count" aria-live="polite"></p>
+        </div>
+
+        <div class="grid" id="gridBusqueda"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pie"></footer>
+</body>
+
+</html>

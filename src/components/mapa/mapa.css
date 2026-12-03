@@ -1,0 +1,249 @@
+/* Componente mapa (Leaflet): capas, marcadores y resumen del recorrido */
+
+.map-container {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.map-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.map-toolbar-title {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.map-toolbar .layers {
+  display: flex;
+  gap: .35rem;
+  background: var(--bg2);
+  padding: .25rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+.map-toolbar .layer-btn {
+  padding: .35rem .85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut);
+  font: 600 .9rem "Public Sans", sans-serif;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.map-toolbar .layer-btn:hover {
+  color: var(--txt);
+}
+
+.map-toolbar .layer-btn.active {
+  background: var(--acc2);
+  color: var(--btn-txt, #fff);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+#map {
+  height: calc(100svh - 230px);
+  min-height: 460px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg2);
+  position: relative;
+  z-index: 1;
+}
+
+.map-error {
+  padding: 2rem;
+  color: var(--mut);
+}
+
+.readout {
+  font-size: 1.4rem;
+  color: var(--mut);
+}
+
+.readout span {
+  display: inline-block;
+  font-size: 4.8rem;
+  color: var(--acc2);
+  text-shadow: 0 0 24px var(--glow);
+}
+
+.bump {
+  animation: bump .35s ease-in-out;
+}
+
+.est-time {
+  font-size: .95rem;
+  color: var(--txt);
+}
+
+.est-time strong {
+  color: var(--acc2);
+  font-size: 1.15rem;
+}
+
+.route-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.legend-badge {
+  font-size: .92rem;
+  font-weight: 700;
+  padding: .25rem .55rem;
+  border-radius: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.legend-badge small {
+  font-weight: 400;
+  color: var(--mut);
+}
+
+.start-badge {
+  border-color: var(--acc2);
+  color: var(--acc2);
+}
+
+.end-badge {
+  border-color: #ef4444;
+  color: #f87171;
+}
+
+.leaflet-container {
+  background: var(--bg2);
+  font: inherit;
+  border-radius: 16px;
+}
+
+.leaflet-control-attribution {
+  background: var(--bg2) !important;
+  color: var(--mut) !important;
+  opacity: .88;
+}
+
+.leaflet-control-attribution a {
+  color: var(--acc2) !important;
+}
+
+.route-line {
+  filter: drop-shadow(0 0 6px var(--acc2));
+}
+
+.marker-start {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--acc2);
+  color: var(--btn-txt, #fff);
+  font: 800 1rem "Public Sans", sans-serif;
+  box-shadow: 0 0 15px var(--glow), 0 2px 8px rgba(0, 0, 0, 0.5);
+  border: 3px solid #ffffff;
+}
+
+.marker-start::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--acc2);
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.marker-finish {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: .95rem;
+  font-weight: 800;
+  box-shadow: 0 0 16px rgba(220, 38, 38, 0.65), 0 2px 8px rgba(0, 0, 0, 0.5);
+  border: 3px solid #ffffff;
+}
+
+.marker-finish::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #dc2626;
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  animation-delay: 0.6s;
+}
+
+.gps {
+  position: relative;
+}
+
+.gps span {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--acc2);
+}
+
+.gps::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--acc2);
+  animation: pulse 2s ease-out infinite;
+}
+
+.map-stats {
+  display: grid;
+  gap: .6rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 16px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+
+.map-stats .readout span {
+  font-size: 3.2rem;
+}
+
+/* Mapa en pantalla completa (botón "Pantalla completa") */
+.map-toolbar .btn-pantalla {
+  margin-left: auto;
+}
+
+.map-container:fullscreen {
+  padding: 1rem;
+  background: var(--bg);
+}
+
+.map-container:fullscreen #map {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}

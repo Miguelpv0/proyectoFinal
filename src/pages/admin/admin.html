@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración | TRAZA</title>
+  <meta name="description" content="Supervisión de publicaciones y cuentas de TRAZA.">
+  <meta name="theme-color" content="#0b0f19">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Public+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="../../themes/tema-inicial.js"></script>
+  <link rel="stylesheet" href="../../assets/styles/global.css">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+
+<body>
+  <header id="cabecera"></header>
+
+  <main>
+    <!-- Administración: supervisar publicaciones y usuarios -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-header flex-header">
+          <div>
+            <h2>Administración</h2>
+            <p class="lead">Supervisa las publicaciones y las cuentas de la plataforma.</p>
+          </div>
+          <button type="button" class="btn sm ghost" id="btnEjemplos">Cargar datos de demostración</button>
+        </div>
+
+        <h3 class="admin-h">Publicaciones reportadas</h3>
+        <div id="adminReportes"></div>
+
+        <h3 class="admin-h">Publicaciones</h3>
+        <div id="adminPublicaciones"></div>
+
+        <h3 class="admin-h">Usuarios</h3>
+        <button type="button" class="btn sm ghost" id="btnCargarUsuarios">Cargar usuarios</button>
+        <div id="adminUsuarios"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pie"></footer>
+</body>
+
+</html>

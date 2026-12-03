@@ -1,0 +1,66 @@
+/* Botones */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acc2);
+  color: var(--btn-txt, #fff);
+  font: 700 1rem "Public Sans", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .25s ease-in-out, box-shadow .25s ease-in-out, background .25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--glow);
+}
+
+.btn:active {
+  transform: none;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--txt);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.btn.ghost:hover {
+  box-shadow: inset 0 0 0 2px var(--acc2), var(--glow);
+  color: var(--txt);
+}
+
+.btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn.sm {
+  min-height: 40px;
+  padding: 0 1.1rem;
+  font-size: .95rem;
+}
+
+.link-btn {
+  background: transparent;
+  border: 0;
+  color: var(--acc2);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-size: inherit;
+}
+
+.btn.full {
+  width: 100%;
+  margin-top: .8rem;
+}

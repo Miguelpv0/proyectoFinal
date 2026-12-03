@@ -1,103 +1,146 @@
-# 🏃‍♂️ TRAZA - Plataforma de Running & Rutas Deportivas
+# TRAZA — Sistema web para la gestión integral de carreras de running
 
-Plataforma web comunitaria full-stack diseñada para runners que permite trazar rutas en el mapa interactivo, calcular distancias y ritmos estimados, inscribirse en carreras globales y compartir circuitos locales con autenticación y seguridad de nivel empresarial.
+Plataforma web comunitaria para crear, publicar, buscar e inscribirse en carreras y entrenamientos de running por ciudad o municipio.
+Proyecto de Ingeniería de Software II, Universidad de la Amazonia.
 
----
+## Ejecución
 
-## 🚀 Inicio Rápido
+Los módulos de JavaScript no funcionan si abres `index.html` con doble clic. Sirve la carpeta con un servidor local:
 
-### Opción 1: Modo Full-Stack (Recomendado con API REST)
-1. Instala las dependencias:
-   ```bash
-   npm install
-   ```
-2. Inicia el servidor:
-   ```bash
-   npm start
-   ```
-3. Abre tu navegador en [http://localhost:3000](http://localhost:3000).
-
-### Opción 2: Modo Frontend Directo
-Haz doble clic en [index.html](file:///c:/Users/danie/OneDrive/Desktop/proyectofinal/index.html) para abrirlo directamente en cualquier navegador (Chrome, Edge, Firefox, Safari). La aplicación funciona 100% autónoma con almacenamiento seguro local y activos empaquetados.
-
----
-
-## 📐 Arquitectura y Módulos del Sistema
-
-### 1. Sistema de Autenticación y Seguridad
-- **Navegación Pública:** Cualquier usuario puede explorar la landing, buscar carreras y visualizar rutas sin restricciones.
-- **Acceso Protegido e Intercepción Inteligente:** Al intentar **Guardar una Ruta** o **Inscribirse a una Carrera**, el sistema pausa la acción, guarda el estado y abre el modal de autenticación. Al iniciar sesión o registrarse, **completa automáticamente la acción** sin recargar la página.
-- **Validación de Contraseña Fuerte:** Frontend y backend exigen mínimo 8 caracteres, al menos 1 letra mayúscula, 1 número y 1 carácter especial (`@$!%*?&#/._-`).
-- **Seguridad en Backend:**
-  - Hashing seguro con `bcrypt`/`PBKDF2` y sal única de 16 bytes.
-  - Generación de **JWT** (JSON Web Tokens) transmitidos por cabecera `Authorization: Bearer` o cookies `HttpOnly; SameSite=Strict`.
-  - **Rate Limiting:** Máximo 5 intentos por minuto por IP para mitigar ataques de fuerza bruta.
-  - Sanitización estricta contra **Inyección SQL** y **XSS** en todos los campos.
-
-### 2. Estructura de Secciones (UI/UX)
-1. **Creador de Rutas en el Mapa:** Trazador interactivo con cálculo en tiempo real de kilómetros y **ritmo runner promedio (5:30 min/km)**.
-2. **Sección 1 - Ejemplos de Carreras:** Circuitos fijos de demostración mundial con barras de cupos e inscripción.
-3. **Sección 2 - Búsqueda y Filtrado Geográfico:** Buscador por texto y selector por Ciudad / País con chips de ubicación rápida y contador dinámico.
-4. **Sección 3 - Rutas Populares:** Listado clasificado automáticamente de mayor a menor número de corredores inscritos (`inscritos_count DESC`).
-5. **Sección 4 - Rutas en tu Ciudad:** Rutas creadas por la comunidad local para la ciudad del usuario activo, con estado vacío (*Empty State*) amigable cuando no hay rutas aún.
-
-### 3. Mapa Interactivo (Leaflet.js)
-- **Marcador de Salida (A):** Badge verde/neón con la letra **"A"** que se posiciona automáticamente en el primer punto.
-- **Marcador de Meta (🏁 B):** Badge rojo con la bandera a cuadros **"🏁"** que se asigna automáticamente al último punto.
-- **Puntos Intermedios:** Nodos circulares discretos a lo largo de la trayectoria.
-- **Selector de Capas:**
-  - 🗺️ **Calles:** OpenStreetMap estándar.
-  - 🛰️ **Satélite:** Fotografía aérea global de alta resolución de Esri.
-  - 🌲 **Parques:** Capa Humanitarian OSM con relieve y senderos.
-
----
-
-## 🗄️ Esquema de Base de Datos Relacional (PostgreSQL / SQLite)
-
-```sql
-CREATE TABLE users (
-  id VARCHAR(50) PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
-  email VARCHAR(150) UNIQUE NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  city VARCHAR(100) NOT NULL,
-  country VARCHAR(100) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE routes (
-  id VARCHAR(50) PRIMARY KEY,
-  name VARCHAR(120) NOT NULL,
-  place VARCHAR(150) NOT NULL,
-  city VARCHAR(100) NOT NULL,
-  country VARCHAR(100) NOT NULL,
-  author_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
-  distance_km DECIMAL(6,2) NOT NULL,
-  capacity INT DEFAULT 50,
-  points_json TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE route_participants (
-  route_id VARCHAR(50) REFERENCES routes(id) ON DELETE CASCADE,
-  user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
-  joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (route_id, user_id)
-);
+```bash
+npm install          # solo la primera vez (herramientas de desarrollo)
+npm start            # http://localhost:3000
+npm test             # pruebas del dominio y de los patrones
+npm run lint         # revisión de calidad del código (ESLint)
+npm run reglas       # publicar las reglas de seguridad de Firestore
 ```
 
----
+### Administrador y datos de demostración (desde la terminal)
+Nadie puede registrarse como administrador desde la página. Para eso está `scripts/admin.mjs`, que usa el SDK de administrador de Firebase:
 
-## 📡 Endpoints de la API REST
+1. Consola de Firebase → Configuración del proyecto → Cuentas de servicio → **Generar nueva clave privada**.
+2. Guarda el archivo como `clave-servicio.json` en la raíz del proyecto. Está en `.gitignore` y excluido de Firebase Hosting: **no lo compartas**.
+3. Ejecuta:
 
-| Método | Endpoint | Autenticación | Descripción |
+```bash
+npm run admin -- estado                      # cuentas, quién es administrador y cuántos datos hay
+npm run admin -- hacer-admin correo@ejemplo   # da el rol de administrador (la cuenta debe existir)
+npm run admin -- datos correo@ejemplo         # actividades de Florencia con inscritos y carreras terminadas con tiempos
+```
+
+Los datos de demostración (`src/api/datosDemostracion.js`) usan lugares reales de Florencia, Caquetá; los recorridos son aproximados.
+También se pueden cargar las actividades próximas desde la web: **Mi perfil → Cargar datos de demostración**.
+
+## Arquitectura
+
+Aplicación web estática con **Firebase**: Authentication para las cuentas y Cloud Firestore para los datos.
+JavaScript con módulos nativos del navegador (sin framework ni empaquetador). Cada página tiene su carpeta con su HTML, su CSS y su JS.
+
+```
+index.html                        Página de inicio (portada, populares y mi ciudad)
+src/
+├─ app.js                         Arranque común de las páginas: cabecera, sesión, acciones y datos en tiempo real
+├─ api/
+│  ├─ firebase.js                 Conexión con Firebase
+│  └─ traza.js                    Servicio de datos (única capa que lee y escribe en Firebase)
+├─ assets/
+│  ├─ styles/                     Estilos compartidos
+│  │  ├─ global.css               Punto de entrada: importa los demás
+│  │  └─ base, animaciones, botones, formularios, avisos, tarjetas, listas (.css)
+│  └─ vendor/leaflet/             Librería de mapas (terceros, sin modificar)
+├─ components/                    Piezas reutilizables (JS + CSS)
+│  ├─ cabecera/                   Navegación, tema, sesión y campana de notificaciones
+│  ├─ iconos/                     Iconos SVG de línea
+│  ├─ mapa/                       Trazado y vista del recorrido (Leaflet)
+│  └─ navegacion/                 Guía paso a paso: simulación del recorrido y GPS, con voz
+├─ hooks/                         Estado y comportamiento compartido
+│  ├─ estado.js                   Estado de la página y aviso de cambios
+│  ├─ sesion.js                   Sesión, páginas protegidas y notificaciones
+│  └─ acciones.js                 Botones de acción (delegación de eventos)
+├─ models/                        Clases del dominio
+│  ├─ usuarios.js                 Usuario, UsuarioRegistrado, Administrador
+│  ├─ inscripcion.js              Inscripcion y reglas de inscripción y retiro
+│  ├─ rutaMapa.js                 RutaMapa (recorrido y distancia)
+│  └─ guiaRuta.js                 GuiaRuta (posición en la ruta, giros, desvío y llegada)
+├─ patterns/                      Patrones de diseño
+│  ├─ factoryActividad.js         Factory Method + jerarquía Actividad
+│  ├─ adaptadorTiempo.js          Adapter + RegistroTiempo
+│  └─ observer.js                 IObservador / ISujetoActividad
+├─ pages/                         Una carpeta por página: nombre.html + nombre.css + nombre.js
+│  ├─ inicio/                     (su HTML es el index.html de la raíz)
+│  ├─ buscar/                     RF-06 búsqueda por ciudad o municipio
+│  ├─ crear/                      RF-03, RF-04 crear y editar actividades
+│  ├─ actividad/                  RF-09 detalle, participantes, tiempos y clasificación
+│  ├─ perfil/                     RF-10 perfil, historial y notificaciones
+│  ├─ admin/                      Supervisión de publicaciones y usuarios
+│  └─ acceso/                     RF-01, RF-02 crear cuenta e iniciar sesión
+├─ routes/rutas.js                Direcciones de las páginas y parámetros (?id=, ?ciudad=...)
+├─ templates/plantillas.js        Fragmentos HTML (tarjetas, botones, listas)
+├─ themes/
+│  ├─ variables.css               Colores de cada tema
+│  ├─ tema.js                     Selector de tema
+│  └─ tema-inicial.js             Aplica el tema guardado antes de pintar
+├─ utils/utilidades.js            DOM, avisos, almacenamiento local y mensajes de error
+└─ validators/acceso.js           Reglas de contraseña, datos de registro y límite de intentos
+tests/                            Pruebas (node:test)
+docs/                             Documento del proyecto
+firestore.rules                   Reglas de seguridad (permisos reales del sistema)
+eslint.config.js                  Revisión de calidad del código
+```
+
+Dependencias entre capas (sin ciclos): `pages → components / hooks / templates → api → models / patterns`.
+Los patrones, el modelo y los validadores no dependen de Firebase ni del navegador, por eso se pueden probar con `npm test`.
+
+### Equivalencia con la estructura de referencia (Vite + React)
+
+| Referencia | En TRAZA | Nota |
+|---|---|---|
+| `src/api` | `src/api` | Firebase en lugar de un API REST |
+| `src/assets` | `src/assets` | Estilos compartidos y Leaflet |
+| `src/components` | `src/components` | Cabecera y mapa |
+| `src/hooks` | `src/hooks` | Estado, sesión y acciones (sin React) |
+| `src/pages` | `src/pages` | Una carpeta por página con HTML, CSS y JS |
+| `src/routes` | `src/routes` | Varias páginas HTML en lugar de un enrutador |
+| `src/templates` | `src/templates` | Plantillas HTML en cadenas |
+| `src/themes` | `src/themes` | Temas con variables CSS |
+| `src/utils`, `src/validators` | iguales | |
+| `src/app.tsx`, `src/main.tsx` | `src/app.js` | Cada página tiene su propio punto de entrada |
+| `biome.json` | `eslint.config.js` | |
+| `index.html`, `package.json`, `.gitignore`, `readme.md` | iguales | |
+| `@types`, `vite-env.d.ts`, `tailwind.config.ts`, `.env` | no aplican | No se usa TypeScript, Vite ni Tailwind; la configuración web de Firebase es pública |
+| — | `src/models`, `src/patterns` | Añadidas: dominio y patrones del documento del proyecto |
+
+## Patrones de diseño
+
+| Patrón | Clasificación | Dónde | Uso en TRAZA |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | Pública | Registra un nuevo corredor con validación de contraseña |
-| `POST` | `/api/auth/login` | Pública | Inicia sesión (Rate-limited, máx 5/min) |
-| `POST` | `/api/auth/logout` | Pública | Cierra la sesión y limpia cookies |
-| `GET` | `/api/auth/me` | Requerida (JWT) | Retorna los datos del usuario autenticado |
-| `GET` | `/api/rutas` | Pública | Lista rutas con filtros (`?ciudad=`, `?pais=`, `?sort=popularidad`) |
-| `POST` | `/api/rutas` | Requerida (JWT) | Guarda una nueva ruta trazada |
-| `POST` | `/api/rutas/:id/join` | Requerida (JWT) | Inscribe al usuario en una carrera |
-| `DELETE` | `/api/rutas/:id/join` | Requerida (JWT) | Cancela la inscripción del usuario |
+| **Factory Method** | Creacional | `src/patterns/factoryActividad.js` | `CreadorActividad` y sus subclases (`CreadorCarreraRecreativa`, `CreadorCompetenciaOficial`, `CreadorEntrenamientoGrupal`) crean la actividad concreta según el tipo elegido en el formulario. |
+| **Adapter** | Estructural | `src/patterns/adaptadorTiempo.js` | `AdaptadorTiempo` convierte el tiempo escrito por el corredor (`1:05:30`, `45:10`, `45m 10s`) a segundos, el formato que usa `RegistroTiempo`. |
+| **Observer** | Comportamiento | `src/patterns/observer.js`, `Actividad`, `UsuarioRegistrado` | Cuando el creador edita datos importantes o cancela una actividad, `Actividad` (sujeto) avisa a cada `UsuarioRegistrado` inscrito (observador), y el aviso queda como notificación. |
 
+## Requerimientos funcionales implementados
+
+| ID | Requerimiento | Implementación |
+|---|---|---|
+| RF-01 | Registrar cuenta | `registrarCuenta()`. Perfil con rol `usuario` y estado `activo`. |
+| RF-02 | Iniciar sesión | `iniciarSesion()`. Firebase recuerda la sesión. |
+| RF-03 | Crear y publicar carreras | Formulario y Factory Method. Recorrido opcional en el mapa. |
+| RF-04 | Editar carreras propias | Solo el creador. Avisa a los inscritos (Observer). |
+| RF-05 | Cancelar carreras propias | Cambia el estado a `cancelada` (no se borra) y avisa a los inscritos. |
+| RF-06 | Buscar actividades | Por ciudad o municipio (sin distinguir tildes) y por tipo. |
+| RF-07 | Inscribirse | Valida disponibilidad, cupo e inscripción previa. |
+| RF-08 | Retirarse | Antes de que empiece la actividad y sin tiempo registrado. |
+| RF-09 | Consultar participantes | Página de detalle de la actividad. |
+| RF-10 | Perfil e historial | Mis actividades, inscripciones, historial y notificaciones. |
+| — | Registrar tiempo y clasificación | Solo inscritos y cuando la actividad terminó (Adapter). |
+| — | Administración | Suspender o restablecer publicaciones, atender reportes, suspender o reactivar usuarios. |
+
+## Modelo de datos (Cloud Firestore)
+
+| Colección | Documento | Contenido |
+|---|---|---|
+| `usuarios` | `{uid}` | nombre, correo, ciudad, pais, rol, estado |
+| `actividades` | `{id}` | tipo, nombre, descripcion, fecha, hora, ciudad, pais, puntoEncuentro, distanciaKm, cupoMaximo, urlImagen, estado, creadorId, participantes[], ruta, más el campo propio del tipo (nivelDificultad / categoria / enfoque) |
+| `inscripciones` | `{idActividad}_{uid}` | actividadId, usuarioId, usuarioNombre, activa, fechaInscripcion, tiempoSegundos, ritmoPromedio |
+| `notificaciones` | `{id}` | usuarioId, actividadId, mensaje, leida |
+| `reportes` | `{id}` | actividadId, usuarioId, motivo, atendido |

@@ -1,0 +1,152 @@
+/* Componente de navegación sobre el recorrido (simulación y GPS) */
+
+.navegacion {
+  margin-top: .2rem;
+}
+
+.nav-panel {
+  display: grid;
+  gap: .9rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+}
+
+/* Tarjeta de la indicación, al estilo de un navegador GPS */
+.nav-indicacion {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem 1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  color: var(--btn-txt, #fff);
+}
+
+.nav-flecha {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .18);
+}
+
+.nav-flecha .ico {
+  width: 40px;
+  height: 40px;
+}
+
+.nav-indicacion-texto strong {
+  display: block;
+  font: 800 2rem/1 "Archivo", Impact, sans-serif;
+  font-stretch: 75%;
+}
+
+.nav-indicacion-texto p {
+  margin-top: .25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.nav-indicacion .icon-btn {
+  border-color: rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .15);
+  color: inherit;
+}
+
+/* Fuera de la ruta: la tarjeta cambia a rojo */
+.navegacion.fuera .nav-indicacion {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  color: #fff;
+}
+
+.nav-barra {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.nav-barra i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+  transition: width .2s linear;
+}
+
+.nav-datos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .6rem;
+  margin: 0;
+}
+
+.nav-datos div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: .15rem;
+}
+
+.nav-datos dt {
+  color: var(--mut);
+  font-size: .9rem;
+}
+
+.nav-datos dd {
+  margin: 0;
+  font: 800 1.6rem/1 "Archivo", Impact, sans-serif;
+  font-stretch: 75%;
+}
+
+.nav-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+
+.nav-controles .btn {
+  gap: .45rem;
+}
+
+.nav-velocidad {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  color: var(--mut);
+}
+
+.nav-velocidad select {
+  padding: .5rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--input-bg, var(--bg));
+  color: var(--txt);
+  font: 600 .95rem "Public Sans", sans-serif;
+}
+
+/* Corredor en el mapa durante la navegación */
+.corredor span {
+  background: #22c55e !important;
+}
+
+/* En pantalla completa el panel queda debajo del mapa */
+.map-container:fullscreen .navegacion {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .nav-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-indicacion-texto strong {
+    font-size: 1.6rem;
+  }
+}

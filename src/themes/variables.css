@@ -1,0 +1,91 @@
+/* Variables y paletas de color (temas) */
+
+:root {
+  --bg: #0b0f19;
+  --bg2: #161f30;
+  --line: #283548;
+  --acc: #ea580c;
+  --acc2: #f97316;
+  --txt: #ffffff;
+  --mut: #94a3b8;
+  --glow: 0 0 28px rgba(249, 115, 22, 0.45);
+  --btn-txt: #ffffff;
+  --nav-bg: rgba(11, 15, 25, 0.85);
+  --card-bg: #161f30;
+  --input-bg: #0b0f19;
+}
+
+[data-theme="naranja"] {
+  --bg: #0b0f19;
+  --bg2: #161f30;
+  --line: #283548;
+  --acc: #ea580c;
+  --acc2: #f97316;
+  --txt: #ffffff;
+  --mut: #94a3b8;
+  --glow: 0 0 28px rgba(249, 115, 22, 0.45);
+  --btn-txt: #ffffff;
+  --nav-bg: rgba(11, 15, 25, 0.85);
+  --card-bg: #161f30;
+  --input-bg: #0b0f19;
+}
+
+[data-theme="azul"] {
+  --bg: #070e1e;
+  --bg2: #0f1c3f;
+  --line: #1e3366;
+  --acc: #0284c7;
+  --acc2: #06b6d4;
+  --txt: #ffffff;
+  --mut: #9aabc6;
+  --glow: 0 0 28px rgba(6, 182, 212, 0.45);
+  --btn-txt: #041226;
+  --nav-bg: rgba(7, 14, 30, 0.85);
+  --card-bg: #0f1c3f;
+  --input-bg: #070e1e;
+}
+
+[data-theme="verde"] {
+  --bg: #0a1410;
+  --bg2: #142820;
+  --line: #224235;
+  --acc: #059669;
+  --acc2: #10b981;
+  --txt: #ffffff;
+  --mut: #9fb5ab;
+  --glow: 0 0 28px rgba(16, 185, 129, 0.45);
+  --btn-txt: #022013;
+  --nav-bg: rgba(10, 20, 16, 0.85);
+  --card-bg: #142820;
+  --input-bg: #0a1410;
+}
+
+[data-theme="morado"] {
+  --bg: #0f0b1e;
+  --bg2: #1f163d;
+  --line: #3b2a6f;
+  --acc: #7c3aed;
+  --acc2: #a855f7;
+  --txt: #ffffff;
+  --mut: #b0a7c7;
+  --glow: 0 0 28px rgba(168, 85, 247, 0.45);
+  --btn-txt: #ffffff;
+  --nav-bg: rgba(15, 11, 30, 0.85);
+  --card-bg: #1f163d;
+  --input-bg: #0f0b1e;
+}
+
+[data-theme="claro"] {
+  --bg: #f8fafc;
+  --bg2: #ffffff;
+  --line: #e2e8f0;
+  --acc: #ea580c;
+  --acc2: #f97316;
+  --txt: #0f172a;
+  --mut: #64748b;
+  --glow: 0 6px 24px rgba(249, 115, 22, 0.25);
+  --btn-txt: #ffffff;
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --card-bg: #ffffff;
+  --input-bg: #f1f5f9;
+}

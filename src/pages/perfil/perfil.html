@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi perfil | TRAZA</title>
+  <meta name="description" content="Tus actividades, inscripciones, historial y notificaciones.">
+  <meta name="theme-color" content="#0b0f19">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Public+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="../../themes/tema-inicial.js"></script>
+  <link rel="stylesheet" href="../../assets/styles/global.css">
+  <link rel="stylesheet" href="perfil.css">
+  <script type="module" src="perfil.js"></script>
+</head>
+
+<body>
+  <header id="cabecera"></header>
+
+  <main>
+    <!-- RF-10: Perfil e historial -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-header flex-header">
+          <div>
+            <h2>Mi perfil</h2>
+            <p class="lead" id="perfilDatos"></p>
+          </div>
+          <button type="button" class="btn sm ghost" id="btnDemo"
+            title="Guarda actividades de ejemplo y las rutas anteriores en la base de datos">Cargar datos de demostración</button>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Secciones del perfil">
+          <button type="button" class="tab active" role="tab" data-tab="creadas" aria-selected="true">Mis
+            actividades</button>
+          <button type="button" class="tab" role="tab" data-tab="inscripciones" aria-selected="false">Mis
+            inscripciones</button>
+          <button type="button" class="tab" role="tab" data-tab="historial" aria-selected="false">Historial</button>
+          <button type="button" class="tab" role="tab" data-tab="notificaciones" aria-selected="false">
+            Notificaciones <span class="tab-count" id="tabNotifCount"></span></button>
+        </div>
+        <div class="tab-pane" id="pane-creadas" role="tabpanel"></div>
+        <div class="tab-pane" id="pane-inscripciones" role="tabpanel" hidden></div>
+        <div class="tab-pane" id="pane-historial" role="tabpanel" hidden></div>
+        <div class="tab-pane" id="pane-notificaciones" role="tabpanel" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pie"></footer>
+</body>
+
+</html>

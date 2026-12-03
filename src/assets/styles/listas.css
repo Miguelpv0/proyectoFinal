@@ -1,0 +1,30 @@
+/* Listas de registros (perfil y administración) */
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .8rem;
+  padding: 1rem 1.2rem;
+  margin-bottom: .6rem;
+  border-radius: 12px;
+  background: var(--card-bg, var(--bg2));
+  border: 1px solid var(--line);
+}
+
+.item.leida {
+  opacity: .65;
+}
+
+.item-info {
+  display: grid;
+  gap: .3rem;
+  justify-items: start;
+}
+
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}

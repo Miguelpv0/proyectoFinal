@@ -1,0 +1,160 @@
+rules_version = '2';
+
+// Reglas de seguridad de TRAZA.
+// La interfaz valida los datos, pero quien impone los permisos es Firestore:
+// estas reglas se aplican aunque alguien modifique el JavaScript del navegador.
+// Publicar con:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function esAdmin() {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && perfil().get('rol', 'usuario') == 'administrador';
+    }
+
+    // Cuenta no suspendida por el administrador
+    function cuentaActiva() {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && perfil().get('estado', 'activo') != 'suspendido';
+    }
+
+    // La escritura solo modifica los campos indicados
+    function soloCambia(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    function actividad(id) {
+      return get(/databases/$(database)/documents/actividades/$(id)).data;
+    }
+
+    /* ---------------- usuarios ---------------- */
+    match /usuarios/{uid} {
+      allow read: if autenticado() && (request.auth.uid == uid || esAdmin());
+
+      // RF-01: nadie puede registrarse como administrador
+      allow create: if autenticado() && request.auth.uid == uid
+        && request.resource.data.rol == 'usuario'
+        && request.resource.data.estado == 'activo';
+
+      // El usuario edita sus datos básicos; el administrador, el estado de otras cuentas
+      allow update: if (autenticado() && request.auth.uid == uid
+            && soloCambia(['nombre', 'ciudad', 'pais']))
+        || (esAdmin() && request.auth.uid != uid
+            && soloCambia(['estado'])
+            && request.resource.data.estado in ['activo', 'suspendido']);
+    }
+
+    /* ---------------- rutas (versión anterior) ----------------
+       Carreras guardadas por la primera versión de TRAZA. Se conservan tal
+       cual: todos pueden verlas y nadie las modifica desde la aplicación. */
+    match /rutas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    /* ---------------- actividades ---------------- */
+    match /actividades/{id} {
+      // La persona visitante también puede buscar y consultar actividades
+      allow read: if true;
+
+      // RF-03
+      allow create: if cuentaActiva()
+        && request.resource.data.creadorId == request.auth.uid
+        && request.resource.data.estado == 'publicada'
+        && request.resource.data.participantes.size() == 0
+        && request.resource.data.tipo in ['recreativa', 'competencia', 'entrenamiento']
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 3
+        && request.resource.data.ciudad is string
+        && request.resource.data.ciudad.size() > 0;
+
+      allow update: if
+        // RF-04 / RF-05: el creador edita o cancela su actividad publicada
+        (autenticado()
+          && resource.data.creadorId == request.auth.uid
+          && resource.data.estado == 'publicada'
+          && request.resource.data.estado in ['publicada', 'cancelada']
+          && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['creadorId', 'participantes', 'creadoEn', 'tipo']))
+        // Administrador: suspender o restablecer una publicación
+        || (esAdmin()
+          && resource.data.estado != 'cancelada'
+          && soloCambia(['estado', 'actualizadoEn'])
+          && request.resource.data.estado in ['publicada', 'suspendida'])
+        // RF-07: inscribirse (agrega solo su propio uid, respetando el cupo)
+        || (cuentaActiva()
+          && resource.data.estado == 'publicada'
+          && soloCambia(['participantes'])
+          && request.resource.data.participantes.toSet()
+              .difference(resource.data.participantes.toSet()).hasOnly([request.auth.uid])
+          && resource.data.participantes.toSet()
+              .difference(request.resource.data.participantes.toSet()).size() == 0
+          && (resource.data.get('cupoMaximo', null) == null
+              || request.resource.data.participantes.size() <= resource.data.cupoMaximo))
+        // RF-08: retirarse (quita solo su propio uid)
+        || (autenticado()
+          && soloCambia(['participantes'])
+          && resource.data.participantes.toSet()
+              .difference(request.resource.data.participantes.toSet()).hasOnly([request.auth.uid])
+          && request.resource.data.participantes.toSet()
+              .difference(resource.data.participantes.toSet()).size() == 0);
+    }
+
+    /* ---------------- inscripciones ---------------- */
+    // ID del documento: {idActividad}_{uid}
+    match /inscripciones/{insId} {
+      // RF-09: los usuarios registrados consultan participantes y tiempos
+      allow read: if autenticado();
+
+      // RF-07: primera inscripción
+      allow create: if cuentaActiva()
+        && request.resource.data.usuarioId == request.auth.uid
+        && insId == request.resource.data.actividadId + '_' + request.auth.uid
+        && request.resource.data.activa == true
+        && request.resource.data.tiempoSegundos == null
+        && actividad(request.resource.data.actividadId).estado == 'publicada';
+
+      // RF-08 (retiro), reinscripción y registro del tiempo individual
+      allow update: if autenticado()
+        && resource.data.usuarioId == request.auth.uid
+        && soloCambia(['activa', 'fechaInscripcion', 'usuarioNombre',
+                       'tiempoSegundos', 'ritmoPromedio', 'tiempoRegistradoEn'])
+        && (request.resource.data.activa == false
+            || actividad(resource.data.actividadId).estado == 'publicada')
+        && (request.resource.data.tiempoSegundos == null
+            || (request.resource.data.tiempoSegundos is int
+                && request.resource.data.tiempoSegundos > 0
+                && request.resource.data.activa == true));
+    }
+
+    /* ---------------- notificaciones (Observer) ---------------- */
+    match /notificaciones/{nid} {
+      allow read: if autenticado() && resource.data.usuarioId == request.auth.uid;
+      allow update: if autenticado() && resource.data.usuarioId == request.auth.uid
+        && soloCambia(['leida']);
+      // Las crea el organizador de la actividad o el administrador
+      allow create: if autenticado()
+        && request.resource.data.emisorId == request.auth.uid
+        && (actividad(request.resource.data.actividadId).creadorId == request.auth.uid || esAdmin());
+    }
+
+    /* ---------------- reportes de publicaciones ---------------- */
+    match /reportes/{rid} {
+      allow create: if autenticado()
+        && request.resource.data.usuarioId == request.auth.uid
+        && request.resource.data.atendido == false;
+      allow read: if esAdmin();
+      allow update: if esAdmin() && soloCambia(['atendido']);
+    }
+  }
+}

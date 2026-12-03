@@ -4,339 +4,126 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TRAZA | Corre sin fronteras, comparte tu ruta</title>
+  <title>TRAZA | Gestión integral de carreras de running</title>
   <meta name="description"
-    content="Traza rutas en el mapa, mide tu distancia al instante e inscríbete en rutas de runners de todo el mundo.">
+    content="Crea, publica, busca e inscríbete en carreras y entrenamientos de running por ciudad o municipio.">
   <meta name="theme-color" content="#0b0f19">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Public+Sans:wght@400;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="CSS/leaflet.css">
-  <link rel="stylesheet" href="CSS/styles.css">
-  <noscript>
-    <style>
-      .reveal {
-        opacity: 1
-      }
-    </style>
-  </noscript>
-  <script defer src="JS/leaflet.js"></script>
-  <script type="module" src="JS/script.js"></script>
+  <script src="src/themes/tema-inicial.js"></script>
+  <link rel="stylesheet" href="src/assets/styles/global.css">
+  <link rel="stylesheet" href="src/pages/inicio/inicio.css">
+  <script type="module" src="src/pages/inicio/inicio.js"></script>
 </head>
 
 <body>
-
-  <!-- Barra de navegación principal -->
-  <header class="nav">
-    <a class="logo" href="#inicio">TRAZA</a>
-    <div class="nav-right">
-      <!-- Selector de tema visual -->
-      <div class="theme-picker-wrap">
-        <label for="themeSelect" class="theme-label" title="Selecciona la paleta de colores">🎨</label>
-        <select id="themeSelect" class="theme-select" aria-label="Cambiar combinación de colores">
-          <option value="naranja">🟠 Naranja Runner</option>
-          <option value="azul">🔵 Azul Eléctrico</option>
-          <option value="verde">🟢 Verde Neón</option>
-          <option value="morado">🟣 Morado Neón</option>
-          <option value="claro">⚪ Modo Claro</option>
-        </select>
-      </div>
-
-      <!-- Control de autenticación en cabecera -->
-      <div id="authHeaderWrap" class="auth-header-wrap">
-        <button type="button" class="btn sm" id="btnNavLogin">Iniciar Sesión</button>
-        <div id="navUserProfile" class="nav-user-profile" style="display:none;">
-          <span class="user-pill" id="navUserBadge" title="Perfil activo">👤 Runner</span>
-          <button type="button" class="btn sm ghost" id="btnNavLogout">Salir</button>
-        </div>
-      </div>
-
-      <!-- Enlaces de navegación -->
-      <nav aria-label="Principal">
-        <a href="#mapa">Trazar</a>
-        <a href="#carreras">Carreras</a>
-        <a href="#explorar">Buscar</a>
-        <a href="#populares">Populares</a>
-        <a href="#ciudad">Comunidad</a>
-      </nav>
-    </div>
-  </header>
+  <header id="cabecera"></header>
 
   <main>
     <!-- Portada -->
-    <section class="hero" id="inicio">
+    <section class="hero">
       <img class="hero-img"
         src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1800&q=70"
-        alt="Corredor entrenando al aire libre" fetchpriority="high">
-      <video class="hero-video" muted loop playsinline autoplay preload="metadata" aria-hidden="true">
-        <source src="assets/hero.mp4" type="video/mp4">
-      </video>
+        alt="" fetchpriority="high">
       <div class="wrap hero-in">
+        <p class="eyebrow rise" style="--i:0">Comunidad running de Colombia</p>
         <h1>
-          <span class="rise" style="--i:0">Corre sin fronteras,</span>
-          <span class="rise" style="--i:1">comparte tu ruta</span>
+          <span class="rise" style="--i:1">Todas las carreras,</span>
+          <span class="rise acento" style="--i:2">en un solo lugar</span>
         </h1>
-        <p class="rise" style="--i:2">Traza tu recorrido en el mapa, calcula tu tiempo estimado e inscríbete en las
-          carreras de runners de todo el mundo.</p>
-        <div class="row hero-actions rise" style="--i:3">
-          <a class="btn cta" href="#mapa">Trazar mi ruta</a>
-          <a class="btn ghost" href="#explorar">Explorar carreras</a>
+        <p class="hero-texto rise" style="--i:3">Crea y publica tus carreras, encuentra actividades en tu ciudad o
+          municipio, inscríbete y registra tu tiempo al terminar.</p>
+        <div class="hero-actions rise" style="--i:4">
+          <a class="btn cta" href="src/pages/crear/crear.html">Crear actividad</a>
+          <a class="btn ghost" href="src/pages/buscar/buscar.html">Buscar carreras</a>
         </div>
+
+        <dl class="cifras rise" style="--i:5" aria-label="TRAZA en cifras">
+          <div><dt>Actividades próximas</dt><dd id="cifraActividades">—</dd></div>
+          <div><dt>Ciudades</dt><dd id="cifraCiudades">—</dd></div>
+          <div><dt>Corredores inscritos</dt><dd id="cifraCorredores">—</dd></div>
+        </dl>
       </div>
     </section>
 
-    <!-- Creador de rutas en el mapa -->
-    <section class="sec" id="mapa">
-      <div class="wrap">
-        <h2>Traza tu ruta</h2>
-        <p class="lead">Haz clic en el mapa para marcar la <strong>Salida (A)</strong>, puntos intermedios y la
-          <strong>Meta (🏁 B)</strong>.</p>
-
-        <div class="studio">
-          <div class="map-container">
-            <div class="map-toolbar">
-              <span class="map-toolbar-title">Estilo de mapa:</span>
-              <div class="layers">
-                <button type="button" class="layer-btn active" data-layer="calles">🗺️ Calles</button>
-                <button type="button" class="layer-btn" data-layer="satelite">🛰️ Satélite</button>
-                <button type="button" class="layer-btn" data-layer="outdoor">🌲 Parques</button>
-              </div>
-            </div>
-            <div id="map" role="region" aria-label="Mapa interactivo para trazar rutas"></div>
-          </div>
-
-          <aside class="panel">
-            <p class="label">Distancia total</p>
-            <p class="readout" aria-live="polite"><span id="km">0.00</span> km</p>
-
-            <!-- Resumen de ritmo y tiempo estimado -->
-            <div class="stats-box">
-              <p class="est-time">⏱️ Ritmo estimado (5:30 min/km): <strong id="estTime">0 min</strong></p>
-              <div class="route-legend">
-                <span class="legend-badge start-badge" id="legendStart">🟢 Salida (A): <small>No fijada</small></span>
-                <span class="legend-badge end-badge" id="legendEnd">🏁 Meta (B): <small>No fijada</small></span>
-              </div>
-            </div>
-
-            <p id="pts" class="mut">0 puntos marcados</p>
-            <div class="row">
-              <button class="btn sm ghost" id="locate" type="button">Mi ubicación</button>
-              <button class="btn sm ghost" id="center" type="button">Añadir al centro</button>
-              <button class="btn sm ghost" id="undo" type="button">Deshacer</button>
-              <button class="btn sm ghost" id="clear" type="button">Limpiar</button>
-            </div>
-
-            <!-- Formulario para guardar ruta (Protegido por login) -->
-            <form id="form" novalidate>
-              <label for="rname">Nombre de la ruta / carrera</label>
-              <input id="rname" maxlength="60" autocomplete="off" placeholder="Ej: Circuito El Retiro 5K" required>
-              <label for="rplace">Ciudad o zona</label>
-              <input id="rplace" maxlength="60" autocomplete="off" placeholder="Ej: Madrid, España">
-              <p id="err" class="err" role="alert"></p>
-              <button class="btn" type="submit" id="btnSaveRoute">Guardar ruta pública</button>
-            </form>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 1: Ejemplos de Carreras (Poblado Demo / Destacadas) -->
-    <section class="sec" id="carreras">
+    <!-- Cómo funciona -->
+    <section class="sec pasos-sec">
       <div class="wrap">
         <div class="sec-header">
-          <h2>Ejemplos de Carreras</h2>
-          <p class="lead">Desafíos emblemáticos y circuitos destacados para competir o entrenar en grupo.</p>
+          <p class="eyebrow">Cómo funciona</p>
+          <h2>De la idea a la meta</h2>
         </div>
-        <div class="grid" id="gridCarreras"></div>
+        <ol class="pasos">
+          <li class="paso">
+            <span class="paso-icono"><i data-icono="mapa"></i></span>
+            <h3>Crea</h3>
+            <p>Publica una carrera recreativa, una competencia o un entrenamiento y traza el recorrido en el mapa.</p>
+          </li>
+          <li class="paso">
+            <span class="paso-icono"><i data-icono="buscar"></i></span>
+            <h3>Busca</h3>
+            <p>Encuentra actividades por ciudad o municipio y filtra por tipo.</p>
+          </li>
+          <li class="paso">
+            <span class="paso-icono"><i data-icono="check"></i></span>
+            <h3>Inscríbete</h3>
+            <p>Reserva tu cupo y recibe un aviso si el organizador cambia algo.</p>
+          </li>
+          <li class="paso">
+            <span class="paso-icono"><i data-icono="reloj"></i></span>
+            <h3>Registra tu tiempo</h3>
+            <p>Al terminar, escribe tu marca y mira la clasificación.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- SECCIÓN 2: Búsqueda y Filtrado Geográfico -->
-    <section class="sec" id="explorar">
-      <div class="wrap">
-        <div class="sec-header">
-          <h2>Explorar y Buscar Rutas</h2>
-          <p class="lead">Filtra por tu ciudad, país o escribe cualquier término geográfico para encontrar carreras.</p>
-        </div>
-
-        <!-- Barra de búsqueda geográfica interactiva -->
-        <div class="search-panel">
-          <div class="search-inputs">
-            <div class="search-input-wrap">
-              <span class="search-icon">🔍</span>
-              <input id="searchInput" type="search" placeholder="Escribe una ciudad, país o nombre de ruta..."
-                autocomplete="off">
-            </div>
-            <select id="filterScope" class="filter-select" aria-label="Ámbito del filtro">
-              <option value="all">🌐 Todos los campos</option>
-              <option value="city">🏙️ Por Ciudad</option>
-              <option value="country">🌎 Por País</option>
-            </select>
-            <button class="btn sm ghost" id="btnResetSearch" type="button">Limpiar</button>
-          </div>
-
-          <!-- Chips de ubicación rápida -->
-          <div class="quick-chips">
-            <span class="chip-label">Sugerencias:</span>
-            <button type="button" class="chip-btn" data-search="Madrid">Madrid</button>
-            <button type="button" class="chip-btn" data-search="Bogotá">Bogotá</button>
-            <button type="button" class="chip-btn" data-search="Lima">Lima</button>
-            <button type="button" class="chip-btn" data-search="Barcelona">Barcelona</button>
-            <button type="button" class="chip-btn chip-highlight" id="chipUserCity">📍 Mi Ciudad</button>
-          </div>
-
-          <p id="searchCount" class="mut search-count" aria-live="polite"></p>
-        </div>
-
-        <div class="grid" id="gridBusqueda"></div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 3: Rutas Populares (Ordenadas por Inscripciones) -->
+    <!-- Actividades con más inscritos -->
     <section class="sec" id="populares">
       <div class="wrap">
-        <div class="sec-header">
-          <h2>Rutas Populares</h2>
-          <p class="lead">Las rutas y carreras con mayor número de inscripciones en tiempo real.</p>
+        <div class="sec-header flex-header">
+          <div>
+            <p class="eyebrow">Populares</p>
+            <h2>Las que más corredores reúnen</h2>
+          </div>
+          <a class="btn sm ghost" href="src/pages/buscar/buscar.html">Ver todas <i data-icono="flecha"></i></a>
         </div>
         <div class="grid" id="gridPopulares"></div>
       </div>
     </section>
 
-    <!-- SECCIÓN 4: Rutas en tu Ciudad (Comunidad Local) -->
-    <section class="sec" id="ciudad">
+    <!-- Actividades en la ciudad del usuario -->
+    <section class="sec sec-alt" id="ciudad">
       <div class="wrap">
         <div class="sec-header flex-header">
           <div>
-            <h2 id="citySectionHeading">Rutas en tu Ciudad</h2>
-            <p class="lead" id="citySectionLead">Rutas creadas y compartidas por la comunidad de corredores en tu
-              localidad.</p>
+            <p class="eyebrow">Cerca de ti</p>
+            <h2 id="citySectionHeading">Actividades en tu ciudad</h2>
           </div>
           <div class="city-selector-badge">
-            <span>📍 Ciudad activa:</span>
-            <strong id="activeCityLabel">Madrid</strong>
+            <span class="mut"><i data-icono="pin"></i> Ciudad</span>
+            <strong id="activeCityLabel">Florencia</strong>
             <button type="button" class="btn sm ghost" id="btnPromptChangeCity">Cambiar</button>
+            <a class="btn sm ghost" id="verTodasCiudad" href="src/pages/buscar/buscar.html">Ver todas</a>
           </div>
         </div>
 
         <div class="grid" id="gridCiudad"></div>
 
-        <!-- Estado vacío cuando no hay rutas comunitarias -->
-        <div id="cityEmptyState" class="empty-state" style="display:none;">
-          <div class="empty-icon">🏃‍♂️</div>
-          <h3>Aún no hay rutas comunitarias en <span class="empty-city-name">tu ciudad</span></h3>
-          <p>¡Sé el pionero de tu comunidad! Traza el primer circuito de running y compártelo con corredores locales.
-          </p>
-          <a class="btn sm" href="#mapa" id="btnCreateCityRoute">Trazar la primera ruta</a>
+        <div id="cityEmptyState" class="empty-state" hidden>
+          <div class="empty-icon"><i data-icono="pulso"></i></div>
+          <h3>Aún no hay actividades en <span class="empty-city-name">tu ciudad</span></h3>
+          <p>Organiza la primera y compártela con los corredores de tu zona.</p>
+          <a class="btn sm" href="src/pages/crear/crear.html" id="btnCreateCityRoute">Crear la primera actividad</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p>© 2026 TRAZA. Plataforma comunitaria de running y rutas deportivas. Mapas © colaboradores de OpenStreetMap y
-      Esri.</p>
-  </footer>
-
-  <!-- Toast de notificaciones accesibles -->
-  <div id="toast" role="status" aria-live="polite"></div>
-
-  <!-- MODAL DE AUTENTICACIÓN (LOGIN / REGISTRO) -->
-  <div id="authModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true"
-    aria-labelledby="authTitle">
-    <div class="modal-card">
-      <button type="button" class="modal-close" id="btnCloseAuth" aria-label="Cerrar modal">&times;</button>
-
-      <!-- Aviso de acción pendiente interceptada -->
-      <div id="authNotice" class="auth-notice" style="display:none;">
-        <span class="notice-icon">🔒</span>
-        <span id="authNoticeText">Debes iniciar sesión para completar esta acción.</span>
-      </div>
-
-      <!-- Selector de Pestañas: Iniciar Sesión / Crear Cuenta -->
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true"
-          aria-controls="paneLogin">Iniciar Sesión</button>
-        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false"
-          aria-controls="paneRegister">Crear Cuenta</button>
-      </div>
-
-      <!-- Panel: Iniciar Sesión -->
-      <div id="paneLogin" class="auth-pane active" role="tabpanel">
-        <h3 id="authTitle">Bienvenido de nuevo</h3>
-        <p class="mut">Ingresa a tu cuenta para guardar rutas e inscribirte en carreras.</p>
-
-        <form id="formLogin" novalidate>
-          <label for="loginEmail">Correo Electrónico</label>
-          <input type="email" id="loginEmail" placeholder="tu@email.com" autocomplete="email" required>
-
-          <label for="loginPassword">Contraseña</label>
-          <input type="password" id="loginPassword" placeholder="Tu contraseña" autocomplete="current-password"
-            required>
-
-          <p id="loginErr" class="err" role="alert"></p>
-          <button type="submit" class="btn" style="width:100%;margin-top:.8rem;">Iniciar Sesión</button>
-        </form>
-
-        <div class="auth-switch-prompt">
-          <p class="mut">¿No tienes cuenta? <button type="button" class="link-btn" id="linkToRegister">Regístrate
-              gratis</button></p>
-        </div>
-      </div>
-
-      <!-- Panel: Registro -->
-      <div id="paneRegister" class="auth-pane" role="tabpanel" style="display:none;">
-        <h3>Únete a la comunidad TRAZA</h3>
-        <p class="mut">Crea tu cuenta de runner para compartir y competir sin fronteras.</p>
-
-        <form id="formRegister" novalidate>
-          <label for="regName">Nombre completo</label>
-          <input type="text" id="regName" placeholder="Ej: Carlos Gómez" autocomplete="name" maxlength="60" required>
-
-          <label for="regEmail">Correo Electrónico</label>
-          <input type="email" id="regEmail" placeholder="tu@email.com" autocomplete="email" required>
-
-          <div class="input-grid">
-            <div>
-              <label for="regCity">Ciudad</label>
-              <input type="text" id="regCity" placeholder="Ej: Bogotá" maxlength="50" required>
-            </div>
-            <div>
-              <label for="regCountry">País</label>
-              <input type="text" id="regCountry" placeholder="Ej: Colombia" maxlength="50" required>
-            </div>
-          </div>
-
-          <label for="regPassword">Contraseña segura</label>
-          <input type="password" id="regPassword" placeholder="Mínimo 8 car., 1 mayús., 1 núm., 1 símbolo"
-            autocomplete="new-password" required>
-
-          <!-- Requisitos de contraseña interactivos -->
-          <ul class="pw-rules" id="pwRules">
-            <li id="ruleLength">✖ Mínimo 8 caracteres</li>
-            <li id="ruleUpper">✖ Al menos una letra mayúscula</li>
-            <li id="ruleNumber">✖ Al menos un número</li>
-            <li id="ruleSpecial">✖ Al menos un carácter especial (@$!%*?&#)</li>
-          </ul>
-
-          <label for="regPassword2">Confirmar Contraseña</label>
-          <input type="password" id="regPassword2" placeholder="Repite tu contraseña" autocomplete="new-password"
-            required>
-
-          <p id="regErr" class="err" role="alert"></p>
-          <button type="submit" class="btn" style="width:100%;margin-top:.8rem;">Crear Cuenta y Continuar</button>
-        </form>
-
-        <div class="auth-switch-prompt">
-          <p class="mut">¿Ya tienes cuenta? <button type="button" class="link-btn" id="linkToLogin">Inicia
-              sesión</button></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <footer id="pie"></footer>
 </body>
 
 </html>

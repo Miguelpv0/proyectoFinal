@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actividad | TRAZA</title>
+  <meta name="description" content="Detalle de la actividad: recorrido, participantes y clasificación.">
+  <meta name="theme-color" content="#0b0f19">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Public+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="../../themes/tema-inicial.js"></script>
+  <link rel="stylesheet" href="../../assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../../assets/styles/global.css">
+  <link rel="stylesheet" href="actividad.css">
+  <script defer src="../../assets/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="actividad.js"></script>
+</head>
+
+<body>
+  <header id="cabecera"></header>
+
+  <main class="sec">
+    <div class="wrap">
+      <!-- Detalle: información, recorrido, participantes y clasificación (RF-09) -->
+      <article id="detalle" class="detalle" hidden>
+        <div class="detalle-info">
+          <div class="det-img"><img id="detImagen" alt=""></div>
+          <div class="tags" id="detEtiquetas"></div>
+          <h2 id="detNombre"></h2>
+          <p class="det-desc" id="detDescripcion"></p>
+          <dl class="det-info" id="detDatos"></dl>
+          <div class="row" id="detAcciones"></div>
+        </div>
+
+        <div class="detalle-lateral">
+          <section>
+            <h3>Participantes (<span id="detTotalInscritos">0</span>)</h3>
+            <div id="detParticipantes"><p class="mut">Cargando…</p></div>
+          </section>
+
+          <section id="bloqueClasificacion" hidden>
+            <h3>Clasificación</h3>
+            <div id="detClasificacion"></div>
+            <div id="detTiempo"></div>
+          </section>
+        </div>
+
+        <section id="bloqueMapa" class="detalle-mapa" hidden>
+          <h3>Recorrido</h3>
+          <p class="mut">Pulsa <strong>Simular recorrido</strong> para ver la guía paso a paso, como en un navegador GPS.</p>
+          <div class="map-container">
+            <div class="map-toolbar">
+              <span class="map-toolbar-title">Estilo de mapa:</span>
+              <div class="layers">
+                <button type="button" class="layer-btn active" data-layer="calles">Calles</button>
+                <button type="button" class="layer-btn" data-layer="satelite">Satélite</button>
+                <button type="button" class="layer-btn" data-layer="outdoor">Parques</button>
+              </div>
+              <button type="button" class="layer-btn btn-pantalla" id="btnPantallaCompleta"
+                title="Ver el mapa en pantalla completa"><i data-icono="expandir"></i> Pantalla completa</button>
+            </div>
+            <div id="map" role="region" aria-label="Recorrido de la actividad"></div>
+            <div id="navegacion" class="navegacion"></div>
+          </div>
+        </section>
+      </article>
+
+      <div id="noEncontrada" class="empty-state" hidden>
+        <div class="empty-icon"><i data-icono="buscar"></i></div>
+        <h3>No encontramos esta actividad</h3>
+        <p>Puede que el enlace esté incompleto o que la actividad ya no exista.</p>
+        <a class="btn sm" href="../buscar/buscar.html">Buscar actividades</a>
+      </div>
+    </div>
+  </main>
+
+  <footer id="pie"></footer>
+</body>
+
+</html>

@@ -1,0 +1,106 @@
+/* Página de acceso: iniciar sesión y crear cuenta */
+
+.acceso {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 140px);
+  padding: 7rem 1.5rem 3rem;
+}
+
+.acceso-card {
+  width: min(520px, 100%);
+  padding: 2.2rem;
+  border-radius: 22px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), var(--glow);
+}
+
+.auth-notice {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  background: rgba(249, 115, 22, 0.15);
+  border: 1px solid var(--acc2);
+  border-radius: 10px;
+  padding: .75rem 1rem;
+  margin-bottom: 1.2rem;
+  color: var(--txt);
+  font-size: .9rem;
+}
+
+.notice-icon {
+  font-size: 1.2rem;
+}
+
+.auth-tabs {
+  display: flex;
+  background: var(--bg);
+  padding: .3rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin-bottom: 1.4rem;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: .65rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mut);
+  font: 700 .92rem "Public Sans", sans-serif;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.auth-tab.active {
+  background: var(--acc2);
+  color: var(--btn-txt, #fff);
+  box-shadow: 0 2px 10px var(--glow);
+}
+
+.auth-pane h1 {
+  font-size: 2rem;
+  margin-bottom: .3rem;
+}
+
+.auth-switch-prompt {
+  margin-top: 1.2rem;
+  text-align: center;
+  font-size: .92rem;
+}
+
+.pw-rules {
+  list-style: none;
+  padding: .5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  font-size: .9rem;
+  color: #fca5a5;
+}
+
+.pw-rules li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+/* Indicador de cada regla: círculo vacío que se rellena al cumplirse */
+.pw-rules li::before {
+  content: "";
+  width: .7rem;
+  height: .7rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+
+.pw-rules li.valid::before {
+  background: currentColor;
+}
+
+.pw-rules li.valid {
+  color: #86efac;
+}

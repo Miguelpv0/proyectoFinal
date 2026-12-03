@@ -1,0 +1,70 @@
+/* Avisos: toast y estados vacíos */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.5rem;
+  padding: 2.8rem 1.5rem;
+  border: 1px dashed color-mix(in srgb, var(--mut) 35%, transparent);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--acc2) 10%, transparent), transparent 60%),
+    var(--bg2);
+  text-align: center;
+}
+
+.grid .empty-state {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--acc2) 16%, transparent);
+  font-size: 1.9rem;
+}
+
+.empty-state h3 {
+  font-size: 1.6rem;
+}
+
+.empty-state .btn {
+  margin-top: .4rem;
+}
+
+.empty-state p {
+  max-width: 46ch;
+  color: var(--mut);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 4000;
+  max-width: 90vw;
+  padding: .9rem 1.4rem;
+  border: 1px solid var(--acc2);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--txt);
+  box-shadow: var(--glow);
+  opacity: 0;
+  transform: translate(-50%, 140%);
+  transition: transform .35s ease-in-out, opacity .35s ease-in-out;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.empty-line {
+  padding: 1rem 0;
+}

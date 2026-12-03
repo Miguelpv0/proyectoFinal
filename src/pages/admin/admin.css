@@ -1,0 +1,8 @@
+/* Página de administración */
+
+@import url("../../assets/styles/listas.css");
+
+.admin-h {
+  font-size: 1.3rem;
+  margin: 1.8rem 0 .8rem;
+}

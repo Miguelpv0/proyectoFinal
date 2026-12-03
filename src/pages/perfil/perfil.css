@@ -1,0 +1,30 @@
+/* Página de perfil e historial */
+
+@import url("../../assets/styles/listas.css");
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 1.5rem 0 1rem;
+  padding: .3rem;
+  border-radius: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+
+.tab {
+  flex: 1 1 auto;
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mut);
+  font: 700 .92rem "Public Sans", sans-serif;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--acc2);
+  color: var(--btn-txt, #fff);
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión | TRAZA</title>
+  <meta name="description" content="Inicia sesión o crea tu cuenta en TRAZA.">
+  <meta name="theme-color" content="#0b0f19">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Public+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="../../themes/tema-inicial.js"></script>
+  <link rel="stylesheet" href="../../assets/styles/global.css">
+  <link rel="stylesheet" href="acceso.css">
+  <script type="module" src="acceso.js"></script>
+</head>
+
+<body>
+  <header id="cabecera"></header>
+
+  <main class="acceso">
+    <div class="acceso-card">
+      <div id="authNotice" class="auth-notice" hidden>
+        <span class="notice-icon"><i data-icono="candado"></i></span>
+        <span id="authNoticeText"></span>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true"
+          aria-controls="paneLogin">Iniciar sesión</button>
+        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false"
+          aria-controls="paneRegister">Crear cuenta</button>
+      </div>
+
+      <!-- RF-02: Iniciar sesión -->
+      <div id="paneLogin" class="auth-pane" role="tabpanel">
+        <h1>Bienvenido de nuevo</h1>
+        <p class="mut">Ingresa para crear actividades e inscribirte en carreras.</p>
+
+        <form id="formLogin" novalidate>
+          <label for="loginEmail">Correo electrónico</label>
+          <input type="email" id="loginEmail" placeholder="tu@correo.com" autocomplete="email" required>
+
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="Tu contraseña" autocomplete="current-password"
+            required>
+
+          <p id="loginErr" class="err" role="alert"></p>
+          <button type="submit" class="btn full">Iniciar sesión</button>
+        </form>
+
+        <div class="auth-switch-prompt">
+          <p class="mut">¿No tienes cuenta? <button type="button" class="link-btn" id="linkToRegister">Crea una
+              cuenta</button></p>
+        </div>
+      </div>
+
+      <!-- RF-01: Registrar cuenta -->
+      <div id="paneRegister" class="auth-pane" role="tabpanel" hidden>
+        <h1>Únete a TRAZA</h1>
+        <p class="mut">Con una misma cuenta puedes organizar actividades y participar en las de otros.</p>
+
+        <form id="formRegister" novalidate>
+          <label for="regName">Nombre completo</label>
+          <input type="text" id="regName" placeholder="Ej: Carlos Gómez" autocomplete="name" maxlength="60" required>
+
+          <label for="regEmail">Correo electrónico</label>
+          <input type="email" id="regEmail" placeholder="tu@correo.com" autocomplete="email" required>
+
+          <div class="input-grid">
+            <div>
+              <label for="regCity">Ciudad o municipio</label>
+              <input type="text" id="regCity" placeholder="Ej: Florencia" maxlength="50" required>
+            </div>
+            <div>
+              <label for="regCountry">País</label>
+              <input type="text" id="regCountry" value="Colombia" maxlength="50" required>
+            </div>
+          </div>
+
+          <label for="regPassword">Contraseña</label>
+          <input type="password" id="regPassword" placeholder="Mínimo 8 car., 1 mayús., 1 núm., 1 símbolo"
+            autocomplete="new-password" required>
+
+          <ul class="pw-rules" id="pwRules">
+            <li id="ruleLength">Mínimo 8 caracteres</li>
+            <li id="ruleUpper">Al menos una letra mayúscula</li>
+            <li id="ruleNumber">Al menos un número</li>
+            <li id="ruleSpecial">Al menos un carácter especial (@$!%*?&amp;#/._-)</li>
+          </ul>
+
+          <label for="regPassword2">Confirmar contraseña</label>
+          <input type="password" id="regPassword2" placeholder="Repite tu contraseña" autocomplete="new-password"
+            required>
+
+          <p id="regErr" class="err" role="alert"></p>
+          <button type="submit" class="btn full">Crear cuenta</button>
+        </form>
+
+        <div class="auth-switch-prompt">
+          <p class="mut">¿Ya tienes cuenta? <button type="button" class="link-btn" id="linkToLogin">Inicia
+              sesión</button></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="pie"></footer>
+</body>
+
+</html>

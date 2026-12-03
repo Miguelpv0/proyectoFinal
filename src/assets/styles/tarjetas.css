@@ -1,0 +1,121 @@
+/* Tarjetas de actividad, cuadrícula y etiquetas */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.4rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card-bg, var(--bg2));
+  border: 1px solid var(--line);
+  transition: transform .3s ease-in-out, box-shadow .3s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+.card.on {
+  box-shadow: 0 0 0 2px var(--acc2), var(--glow);
+}
+
+.card figure {
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--acc), var(--bg));
+}
+
+.card img {
+  transition: transform .6s ease-in-out;
+}
+
+.card:hover img {
+  transform: scale(1.06);
+}
+
+.body {
+  display: grid;
+  gap: .7rem;
+  padding: 1.2rem 1.3rem 1.4rem;
+}
+
+h3 {
+  font-size: 1.6rem;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem;
+  font-size: .95rem;
+}
+
+.km {
+  font-size: 1.5rem;
+  color: var(--acc2);
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--acc), var(--acc2));
+  transition: width .6s ease-in-out;
+}
+
+.spots {
+  font-size: .92rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  font-size: .92rem;
+  font-weight: 700;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--txt);
+  white-space: nowrap;
+}
+
+.tag-ok {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.tag-bad {
+  border-color: #ef4444;
+  color: #f87171;
+}
+
+.tag-mut {
+  color: var(--mut);
+}
+
+.grid-completo {
+  grid-column: 1 / -1;
+}
