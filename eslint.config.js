@@ -9,11 +9,10 @@ export default [
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
-      globals: { ...globals.browser, L: 'readonly' } // L = Leaflet (src/assets/vendor/leaflet)
+      globals: { ...globals.browser, L: 'readonly' }
     }
   },
   {
-    // Se carga como script clásico en el <head> (antes de pintar la página)
     files: ['src/themes/tema-inicial.js'],
     languageOptions: { sourceType: 'script' }
   },
@@ -23,7 +22,8 @@ export default [
   },
   {
     rules: {
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'no-unused-vars': ['error', { args: 'none', ignoreRestSiblings: true }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
       'prefer-const': 'error',
       'no-var': 'error',
       eqeqeq: ['error', 'always'],
@@ -31,7 +31,6 @@ export default [
     }
   },
   {
-    // Herramientas de terminal: su salida es console.log
     files: ['scripts/**/*.mjs'],
     rules: { 'no-console': 'off' }
   }

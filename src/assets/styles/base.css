@@ -1,12 +1,10 @@
-/* Base: reset, tipografía, layout de secciones y utilidades */
-
 * {
 box-sizing: border-box;
 margin: 0;
 }
 
 html {
-font-size: 112.5%; /* 18 px: texto más fácil de leer */
+font-size: 112.5%;
 scroll-behavior: smooth;
 scroll-padding-top: 75px;
 }
@@ -66,7 +64,6 @@ color: var(--mut);
 padding: 5rem 0;
 }
 
-/* Sección con fondo alterno para separar bloques sin líneas duras */
 .sec-alt {
 background: color-mix(in srgb, var(--bg2) 45%, var(--bg));
 border-block: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
@@ -76,7 +73,6 @@ border-block: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
 margin-bottom: 2rem;
 }
 
-/* Etiqueta pequeña sobre los títulos de sección */
 .eyebrow {
 display: inline-flex;
 align-items: center;
@@ -129,7 +125,6 @@ gap: .6rem;
 }
 }
 
-/* Iconos SVG (components/iconos) */
 .ico {
 display: inline-block;
 width: 1.15em;

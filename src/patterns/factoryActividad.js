@@ -1,29 +1,12 @@
-/* ============================================================================
-   PATRÓN CREACIONAL: FACTORY METHOD
-   ----------------------------------------------------------------------------
-   Crea los distintos tipos de actividades de running:
-     - CarreraRecreativa   (CreadorCarreraRecreativa)
-     - CompetenciaOficial  (CreadorCompetenciaOficial)
-     - EntrenamientoGrupal (CreadorEntrenamientoGrupal)
-
-   Cuando el usuario elige el tipo en el formulario, el sistema le pide la
-   actividad a la fábrica de ese tipo (obtenerCreador(tipo)). La fábrica decide
-   qué clase concreta se instancia, así la lógica de creación no se repite en la
-   interfaz ni en otros módulos.
-
-   Actividad, además, es el sujeto del patrón Observer (ISujetoActividad).
-   ============================================================================ */
-
 import { ISujetoActividad, implementaIObservador } from './observer.js';
 import { RutaMapa } from '../models/rutaMapa.js';
 
 export const ESTADOS = Object.freeze({
   PUBLICADA: 'publicada',
   CANCELADA: 'cancelada',
-  SUSPENDIDA: 'suspendida' // Retirada por el administrador al supervisar publicaciones
+  SUSPENDIDA: 'suspendida'
 });
 
-// Campos que, si cambian, se avisan a los inscritos
 const CAMPOS_RELEVANTES = {
   nombre: 'nombre',
   fecha: 'fecha',
@@ -43,9 +26,6 @@ export class ErrorValidacion extends Error {
 const texto = (v) => String(v ?? '').trim();
 const numeroOpcional = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
 
-/* ==========================================================================
-   PRODUCTO ABSTRACTO
-   ========================================================================== */
 export class Actividad extends ISujetoActividad {
   constructor(datos = {}) {
     super();
@@ -57,8 +37,8 @@ export class Actividad extends ISujetoActividad {
     this.descripcion = texto(datos.descripcion);
     this.pais = texto(datos.pais) || 'Colombia';
     this.ciudad = texto(datos.ciudad);
-    this.fecha = texto(datos.fecha);   // AAAA-MM-DD
-    this.hora = texto(datos.hora);     // HH:MM
+    this.fecha = texto(datos.fecha);
+    this.hora = texto(datos.hora);
     this.puntoEncuentro = texto(datos.puntoEncuentro);
     this.distanciaKm = numeroOpcional(datos.distanciaKm);
     this.urlImagen = texto(datos.urlImagen) || null;
@@ -69,26 +49,21 @@ export class Actividad extends ISujetoActividad {
     this.participantes = Array.isArray(datos.participantes) ? [...datos.participantes] : [];
     this.ruta = datos.ruta instanceof RutaMapa ? datos.ruta : RutaMapa.desdeDocumento(datos.ruta);
     this.creadoEn = datos.creadoEn ?? null;
-    // Carrera guardada por la versión anterior de TRAZA (colección "rutas"): se muestra, pero no se modifica
     this.versionAnterior = datos.versionAnterior === true;
-    // Id de la ruta de la versión anterior de la que se copió (evita copiarla dos veces)
     this.origenRutaId = datos.origenRutaId ?? null;
 
-    this.observadores = []; // List<IObservador>: no se guarda en la base de datos
+    this.observadores = [];
   }
 
-  /* ----- Datos que define cada tipo concreto ----- */
   static tipo = '';
   static etiqueta = '';
   get tipo() { return this.constructor.tipo; }
   get etiqueta() { return this.constructor.etiqueta; }
 
-  // Campos propios de cada subclase (los sobrescriben las clases concretas)
   camposEspecificos() { return {}; }
   descripcionEspecifica() { return ''; }
   validarEspecificos() { return []; }
 
-  /* ----- Reglas comunes ----- */
   fechaHora() {
     if (!this.fecha || !this.hora) return null;
     const d = new Date(`${this.fecha}T${this.hora}`);
@@ -141,12 +116,6 @@ export class Actividad extends ISujetoActividad {
     return [...e, ...this.validarEspecificos()];
   }
 
-  /* ----- Operaciones del diagrama de clases ----- */
-
-  /**
-   * Aplica los cambios del creador, valida y avisa a los inscritos si cambió
-   * algo relevante. Devuelve la lista de campos relevantes modificados.
-   */
   editarActividad(datos) {
     if (this.estado !== ESTADOS.PUBLICADA) {
       throw new ErrorValidacion(['Solo se pueden editar actividades publicadas.']);
@@ -171,7 +140,7 @@ export class Actividad extends ISujetoActividad {
     return cambios;
   }
 
-  aplicarEspecificos() { /* lo sobrescriben las subclases */ }
+  aplicarEspecificos() { }
 
   cancelarActividad() {
     if (this.estado !== ESTADOS.PUBLICADA) {
@@ -181,7 +150,6 @@ export class Actividad extends ISujetoActividad {
     this.notificarObservadores('cancelada');
   }
 
-  /* ----- ISujetoActividad (Observer) ----- */
   agregarObservador(o) {
     if (!implementaIObservador(o)) throw new Error('El observador debe implementar actualizar(mensaje).');
     if (!this.observadores.includes(o)) this.observadores.push(o);
@@ -203,7 +171,6 @@ export class Actividad extends ISujetoActividad {
     this.observadores.forEach((o) => o.actualizar(mensaje));
   }
 
-  /* ----- Persistencia ----- */
   aDocumento() {
     return {
       tipo: this.tipo,
@@ -228,9 +195,6 @@ export class Actividad extends ISujetoActividad {
   }
 }
 
-/* ==========================================================================
-   PRODUCTOS CONCRETOS
-   ========================================================================== */
 export const NIVELES_DIFICULTAD = ['Principiante', 'Intermedio', 'Avanzado'];
 export const ENFOQUES_ENTRENAMIENTO = ['Fondo', 'Velocidad', 'Técnica', 'Cuestas', 'Recuperación'];
 
@@ -266,7 +230,6 @@ export class CompetenciaOficial extends Actividad {
   validarEspecificos() {
     const e = [];
     if (!this.categoria) e.push('Indica la categoría de la competencia.');
-    // En una competencia el cupo es obligatorio
     if (this.cupoMaximo === null) e.push('Una carrera competitiva debe tener cupo máximo.');
     return e;
   }
@@ -289,22 +252,11 @@ export class EntrenamientoGrupal extends Actividad {
   }
 }
 
-/* ==========================================================================
-   CREADOR ABSTRACTO Y CREADORES CONCRETOS (Factory Method)
-   ========================================================================== */
 export class CreadorActividad {
-  /**
-   * Método fábrica: cada subclase decide qué Actividad concreta crea.
-   * @returns {Actividad}
-   */
-  crearActividad(datos) { // eslint-disable-line no-unused-vars
+  crearActividad(datos) {
     throw new Error('CreadorActividad.crearActividad() es abstracto.');
   }
 
-  /**
-   * Operación común a todos los tipos: crea la actividad con el método fábrica,
-   * la valida y la deja lista para publicarse.
-   */
   publicarActividad(datos) {
     const actividad = this.crearActividad({ ...datos, estado: ESTADOS.PUBLICADA, participantes: [] });
     const errores = actividad.validar();
@@ -334,14 +286,12 @@ const CREADORES = {
 export const TIPOS_ACTIVIDAD = [CarreraRecreativa, CompetenciaOficial, EntrenamientoGrupal]
   .map((C) => ({ tipo: C.tipo, etiqueta: C.etiqueta }));
 
-/** Devuelve la fábrica correspondiente al tipo elegido en el formulario. */
 export function obtenerCreador(tipo) {
   const creador = CREADORES[tipo];
   if (!creador) throw new ErrorValidacion([`Tipo de actividad desconocido: "${tipo}".`]);
   return creador;
 }
 
-/** Reconstruye una actividad guardada en Firestore usando su fábrica. */
 export function actividadDesdeDocumento(id, datos) {
   const tipo = CREADORES[datos.tipo] ? datos.tipo : CarreraRecreativa.tipo;
   return obtenerCreador(tipo).crearActividad({ ...datos, idActividad: id });

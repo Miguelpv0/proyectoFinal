@@ -1,10 +1,8 @@
-// Pruebas de la guía paso a paso (src/models/guiaRuta.js)
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { GuiaRuta, anguloGiro, tipoGiro, formatearDistancia, frase, rumbo } from '../src/models/guiaRuta.js';
 
-// Ruta en "L": 0.002° al norte (≈220 m) y luego 0.002° al este (≈220 m) → giro a la derecha
 const L = [[1.6100, -75.6100], [1.6120, -75.6100], [1.6120, -75.6080]];
 
 describe('Guía de ruta', () => {
@@ -44,7 +42,7 @@ describe('Guía de ruta', () => {
 
   test('detecta el desvío', () => {
     const g = new GuiaRuta(L);
-    const lejos = g.progreso([1.6110, -75.6090], 50); // ≈110 m al este de la línea
+    const lejos = g.progreso([1.6110, -75.6090], 50);
     assert.equal(lejos.fueraDeRuta, true);
     assert.equal(lejos.siguiente.tipo, 'desvio');
   });

@@ -1,9 +1,3 @@
-/* ============================================================================
-   PÁGINA DE ADMINISTRACIÓN (pages/admin/admin.html)
-   Supervisar publicaciones (reportes, suspender, restablecer) y usuarios.
-   Solo para el rol administrador.
-   ============================================================================ */
-
 import * as traza from '../../api/traza.js';
 import { ESTADOS } from '../../patterns/factoryActividad.js';
 import { ESTADOS_USUARIO } from '../../models/usuarios.js';
@@ -14,10 +8,8 @@ import { boton, enlaceDetalle, etiquetaEstado, fechaLegible, filaLista, textoVac
 import { iniciarPagina } from '../../app.js';
 
 let reportes = [];
-let usuarios = null;        // se cargan bajo demanda
+let usuarios = null;
 let escuchandoReportes = false;
-
-/* ---------- Secciones ---------- */
 
 function renderReportes() {
   $('#adminReportes').innerHTML = reportes.length ? reportes.map((r) => {
@@ -73,8 +65,6 @@ async function cargarUsuarios() {
   renderUsuarios();
 }
 
-/* ---------- Acciones del administrador ---------- */
-
 registrarAcciones({
   actividad: {
     'admin-suspender': (a) => {
@@ -104,10 +94,8 @@ registrarAcciones({
   }
 });
 
-/* ---------- Dibujo de la página ---------- */
-
 function render() {
-  if (!state.usuario?.esAdministrador()) return; // la sesión redirige si no es administrador
+  if (!state.usuario?.esAdministrador()) return;
   if (!escuchandoReportes) {
     escuchandoReportes = true;
     traza.escucharReportes((lista) => {

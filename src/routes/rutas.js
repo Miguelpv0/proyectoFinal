@@ -1,9 +1,3 @@
-/* ============================================================================
-   RUTAS DE LA APLICACIÓN
-   Cada página es un archivo HTML propio. Las direcciones se calculan desde
-   la ubicación de este módulo, así funcionan igual en local y en Firebase Hosting.
-   ============================================================================ */
-
 const RAIZ = new URL('../../', import.meta.url);
 
 const PAGINAS = {
@@ -16,7 +10,6 @@ const PAGINAS = {
   acceso: 'src/pages/acceso/acceso.html'
 };
 
-/** Dirección de una página con sus parámetros (?id=..., ?ciudad=...). */
 export function url(pagina, parametros = {}) {
   const destino = new URL(PAGINAS[pagina] ?? PAGINAS.inicio, RAIZ);
   Object.entries(parametros).forEach(([k, v]) => {
@@ -29,10 +22,8 @@ export const irA = (pagina, parametros) => location.assign(url(pagina, parametro
 
 export const parametro = (nombre) => new URLSearchParams(location.search).get(nombre);
 
-/** Lleva a la página de acceso y, al entrar, devuelve a la página actual. */
 export const urlAcceso = (aviso) => url('acceso', { volver: location.href, aviso });
 
-/** Solo permite volver a direcciones del mismo sitio (evita redirecciones abiertas). */
 export function urlSegura(destino) {
   try {
     const d = new URL(destino, location.href);

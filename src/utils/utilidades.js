@@ -1,17 +1,11 @@
-/* ============================================================================
-   UTILIDADES COMUNES (DOM, almacenamiento local, avisos y errores)
-   ============================================================================ */
-
 import { ErrorValidacion } from '../patterns/factoryActividad.js';
 
 export const $ = (sel, raiz = document) => raiz.querySelector(sel);
 export const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 
-// Escapa texto antes de insertarlo como HTML (evita inyección de código)
 const ENTIDADES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ENTIDADES[c]);
 
-// localStorage con respaldo en memoria (modo privado o almacenamiento bloqueado)
 const memoria = new Map();
 export const store = {
   get(clave, porDefecto = null) {
@@ -54,7 +48,6 @@ export function mensajeError(error) {
   return ERRORES_FIREBASE[error?.code] || error?.message || 'Ocurrió un error inesperado.';
 }
 
-/** Ejecuta una acción asíncrona y muestra el resultado o el error en un aviso. */
 export async function ejecutar(accion, mensajeOk) {
   try {
     const r = await accion();
@@ -67,7 +60,6 @@ export async function ejecutar(accion, mensajeOk) {
   }
 }
 
-// Fecha de hoy en formato AAAA-MM-DD según la hora local
 export function hoyISO() {
   const d = new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());

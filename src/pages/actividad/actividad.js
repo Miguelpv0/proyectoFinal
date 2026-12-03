@@ -1,9 +1,3 @@
-/* ============================================================================
-   PÁGINA DE ACTIVIDAD (pages/actividad/actividad.html?id=...)
-   Detalle completo, recorrido en el mapa, participantes (RF-09), registro del
-   tiempo individual y clasificación (Adapter + RegistroTiempo).
-   ============================================================================ */
-
 import * as traza from '../../api/traza.js';
 import { ESTADOS } from '../../patterns/factoryActividad.js';
 import { RegistroTiempo } from '../../patterns/adaptadorTiempo.js';
@@ -17,12 +11,10 @@ import { iniciarNavegacion } from '../../components/navegacion/navegacion.js';
 
 const id = parametro('id');
 let mapaListo = false;
-let ultimaCarga = ''; // evita volver a pedir las inscripciones si nada cambió
-
-/* ---------- Información ---------- */
+let ultimaCarga = '';
 
 function datoEspecifico(a) {
-  const texto = a.descripcionEspecifica(); // "Nivel: Principiante", "Categoría: Abierta"...
+  const texto = a.descripcionEspecifica();
   if (!texto) return '';
   const [nombre, ...valor] = texto.split(':');
   return `<dt>${esc(nombre)}</dt><dd>${esc(valor.join(':').trim())}</dd>`;
@@ -65,8 +57,6 @@ function renderRecorrido(a) {
   mostrarRecorrido(a.ruta);
   if (mapaListo) iniciarNavegacion($('#navegacion'), a.ruta);
 }
-
-/* ---------- Participantes, tiempos y clasificación ---------- */
 
 async function cargarInscripciones(a) {
   const clave = `${a.participantes.join()}|${a.estado}|${uid() ?? ''}`;
@@ -124,7 +114,6 @@ function pintarClasificacion(inscripciones) {
     </table>` : '<p class="mut">Todavía nadie ha registrado su tiempo.</p>';
 }
 
-/** Registro del tiempo individual: solo inscritos y cuando la actividad terminó. */
 function pintarFormularioTiempo(a, mia) {
   const titulo = mia.tieneTiempo()
     ? `Tu tiempo: <strong>${RegistroTiempo.formatear(mia.tiempoSegundos)}</strong>. ¿Quieres corregirlo?`
@@ -151,8 +140,6 @@ function pintarFormularioTiempo(a, mia) {
     }
   });
 }
-
-/* ---------- Dibujo de la página ---------- */
 
 function render() {
   if (!state.actividadesCargadas) return;

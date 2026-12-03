@@ -1,12 +1,9 @@
-# Dependencias
 node_modules/
 
-# Sistema y editores
 .DS_Store
 Thumbs.db
 ~$*.docx
 *.log
 
-# Clave de servicio de Firebase (scripts/admin.mjs). NUNCA subirla.
 clave-servicio.json
 *-firebase-adminsdk-*.json

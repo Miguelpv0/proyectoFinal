@@ -1,5 +1,3 @@
-/* Componente mapa (Leaflet): capas, marcadores y resumen del recorrido */
-
 .map-container {
   display: flex;
   flex-direction: column;
@@ -232,7 +230,6 @@
   font-size: 3.2rem;
 }
 
-/* Mapa en pantalla completa (botón "Pantalla completa") */
 .map-toolbar .btn-pantalla {
   margin-left: auto;
 }

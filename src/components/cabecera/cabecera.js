@@ -1,8 +1,3 @@
-/* ============================================================================
-   CABECERA Y PIE DE PÁGINA
-   Se dibujan desde aquí para no repetir el mismo HTML en cada página.
-   ============================================================================ */
-
 import { $, $$ } from '../../utils/utilidades.js';
 import { state, alCambiar } from '../../hooks/estado.js';
 import { url } from '../../routes/rutas.js';
@@ -78,7 +73,6 @@ const plantillaPie = () => `
 
 function actualizarCabecera() {
   const u = state.usuario;
-  // Mientras Firebase responde, no mostrar "Iniciar sesión" para no parpadear
   $('#btnNavLogin').hidden = Boolean(u) || !state.sesionLista;
   $('#navUserProfile').hidden = !u;
   $$('[data-requiere="sesion"]').forEach((el) => { el.hidden = !u; });
@@ -94,10 +88,6 @@ function actualizarCabecera() {
   $('#notifCount').hidden = sinLeer === 0;
 }
 
-/**
- * Dibuja la cabecera, el pie y el contenedor de avisos.
- * @param {string} paginaActual clave de PAGINAS (marca el enlace activo)
- */
 export function iniciarCabecera(paginaActual) {
   const cabecera = $('#cabecera');
   cabecera.className = 'nav';
@@ -117,7 +107,6 @@ export function iniciarCabecera(paginaActual) {
     if (e.target.tagName === 'IMG') e.target.classList.add('broken');
   }, true);
 
-  // Sombra de la cabecera al desplazarse
   const marcarScroll = () => cabecera.classList.toggle('con-scroll', window.scrollY > 8);
   window.addEventListener('scroll', marcarScroll, { passive: true });
   marcarScroll();

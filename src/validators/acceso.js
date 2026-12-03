@@ -1,8 +1,3 @@
-/* ============================================================================
-   VALIDACIONES DEL ACCESO (registro e inicio de sesión)
-   ============================================================================ */
-
-/** Reglas de la contraseña: cada una se marca en la lista del formulario. */
 export const REGLAS_CONTRASENA = [
   { id: 'ruleLength', texto: 'Mínimo 8 caracteres', cumple: (p) => p.length >= 8 },
   { id: 'ruleUpper', texto: 'Al menos una letra mayúscula', cumple: (p) => /[A-Z]/.test(p) },
@@ -15,7 +10,6 @@ export const reglasContrasena = (contrasena) =>
 
 export const contrasenaValida = (contrasena) => reglasContrasena(contrasena).every((r) => r.ok);
 
-/** Valida los datos del formulario de registro. Devuelve la lista de errores. */
 export function validarRegistro({ nombre, correo, ciudad, pais, contrasena, confirmacion }) {
   const e = [];
   if (String(nombre ?? '').trim().length < 3) e.push('Escribe tu nombre (mínimo 3 caracteres).');
@@ -27,10 +21,6 @@ export function validarRegistro({ nombre, correo, ciudad, pais, contrasena, conf
   return e;
 }
 
-/**
- * Límite de intentos de inicio de sesión: máximo 5 por minuto.
- * Devuelve una función que responde true si aún se permite un intento.
- */
 export function crearLimiteIntentos(maximo = 5, ventanaMs = 60_000) {
   let intentos = [];
   return (ahora = Date.now()) => {

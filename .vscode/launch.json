@@ -1,5 +1,4 @@
 {
-    // Primero ejecuta "npm start" (los módulos de JavaScript no funcionan abriendo el archivo directamente)
     "version": "0.2.0",
     "configurations": [
         {

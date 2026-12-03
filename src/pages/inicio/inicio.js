@@ -1,8 +1,3 @@
-/* ============================================================================
-   PÁGINA DE INICIO (index.html)
-   Portada con cifras, actividades populares y actividades en la ciudad del usuario.
-   ============================================================================ */
-
 import { Usuario, normalizar } from '../../models/usuarios.js';
 import { $, $$, esc, store } from '../../utils/utilidades.js';
 import { state } from '../../hooks/estado.js';

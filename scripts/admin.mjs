@@ -1,21 +1,4 @@
 #!/usr/bin/env node
-/* ============================================================================
-   HERRAMIENTA DE ADMINISTRACIÓN DE TRAZA (se ejecuta en tu computador)
-   Usa el SDK de administrador de Firebase, que no pasa por las reglas de
-   seguridad. Por eso necesita la clave de servicio del proyecto, que NUNCA se
-   sube a git ni a Firebase Hosting.
-
-   Preparación (una vez):
-     Consola de Firebase → Configuración del proyecto → Cuentas de servicio →
-     "Generar nueva clave privada" → guarda el archivo como
-     clave-servicio.json en la raíz del proyecto.
-
-   Uso:
-     npm run admin -- estado                     cuentas, administradores y datos
-     npm run admin -- hacer-admin <correo>       da el rol de administrador
-     npm run admin -- datos <correo>             carga los datos de Florencia
-                                                 (organizador: esa cuenta)
-   ============================================================================ */
 
 import fs from 'node:fs';
 import { initializeApp, cert, applicationDefault } from 'firebase-admin/app';
@@ -46,8 +29,6 @@ Falta la clave de servicio.
   return { auth: getAuth(), db: getFirestore() };
 }
 
-/* ---------- estado ---------- */
-
 async function estado({ auth, db }) {
   const cuentas = (await auth.listUsers(1000)).users;
   const perfiles = await db.collection('usuarios').get();
@@ -70,8 +51,6 @@ async function estado({ auth, db }) {
   }
 }
 
-/* ---------- hacer-admin ---------- */
-
 async function cuentaPorCorreo(auth, correo) {
   try {
     return await auth.getUserByEmail(correo);
@@ -85,7 +64,6 @@ async function perfilDe(db, cuenta) {
   const ref = db.collection('usuarios').doc(cuenta.uid);
   const snap = await ref.get();
   if (!snap.exists) {
-    // Cuentas creadas sin perfil (por ejemplo, con la versión anterior): se crea uno
     const perfil = {
       nombre: cuenta.displayName || cuenta.email.split('@')[0],
       correo: cuenta.email, ciudad: 'Florencia', pais: 'Colombia',
@@ -95,7 +73,6 @@ async function perfilDe(db, cuenta) {
     return { ref, datos: perfil };
   }
   const datos = snap.data();
-  // Perfiles antiguos (name/email/city/country): se completan los campos nuevos
   const faltan = {};
   if (!datos.nombre) faltan.nombre = datos.name || cuenta.email.split('@')[0];
   if (!datos.correo) faltan.correo = datos.email || cuenta.email;
@@ -117,8 +94,6 @@ async function hacerAdmin({ auth, db }, correo) {
   await ref.update({ rol: 'administrador', estado: 'activo' });
   console.log(`Listo: ${correo} ahora es administrador. Cierra sesión y vuelve a entrar en la web.`);
 }
-
-/* ---------- datos ---------- */
 
 const slug = (t) => normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -162,7 +137,6 @@ async function cargarDatos({ auth, db }, correo) {
     .filter((d) => !d.id.startsWith('demo-'))
     .map((d) => normalizar(d.data().nombre)));
 
-  // Corredores distintos para cada actividad, rotando la lista
   let desplazamiento = 0;
   const tomar = (n) => {
     const lista = Array.from({ length: Math.min(n, CORREDORES.length) },
@@ -173,7 +147,7 @@ async function cargarDatos({ auth, db }, correo) {
 
   let proximas = 0;
   for (const [tipo, datos, inscritos] of EJEMPLOS) {
-    if (existentes.has(normalizar(datos.nombre))) continue; // ya la creó alguien desde la web
+    if (existentes.has(normalizar(datos.nombre))) continue;
     const a = obtenerCreador(tipo).publicarActividad({ ...conRecorrido(datos), ...organizador });
     await escribirActividad(db, a, tomar(Math.min(inscritos, a.cupoMaximo ?? inscritos)));
     proximas++;
@@ -193,8 +167,6 @@ async function cargarDatos({ auth, db }, correo) {
   console.log(`\nListo: ${proximas} actividades próximas y ${terminadas} terminadas con clasificación,
 organizadas por ${perfil.nombre} (${correo}). Si lo ejecutas de nuevo, se actualizan sin duplicarse.`);
 }
-
-/* ---------- principal ---------- */
 
 const [comando, correo] = process.argv.slice(2);
 const conexion = conectar();

@@ -1,10 +1,3 @@
-/* ============================================================================
-   ESTADO COMPARTIDO DE LA PÁGINA
-   Guarda el usuario de la sesión, las actividades y las notificaciones.
-   Las vistas se suscriben con alCambiar() y se vuelven a pintar con
-   notificarCambio() cuando llega algo nuevo de Firebase.
-   ============================================================================ */
-
 export const state = {
   sesionLista: false,
   usuario: null,

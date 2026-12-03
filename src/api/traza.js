@@ -1,17 +1,3 @@
-/* ============================================================================
-   SERVICIO DE DATOS DE TRAZA (Firebase Authentication + Cloud Firestore)
-   ----------------------------------------------------------------------------
-   Es la única capa que habla con Firebase. Las páginas llaman a estas
-   funciones; las reglas de negocio están en patterns/ y models/.
-
-   Colecciones de Firestore:
-     usuarios/{uid}                 perfil (nombre, correo, ciudad, país, rol, estado)
-     actividades/{id}               actividades publicadas
-     inscripciones/{act}_{uid}      inscripción y tiempo registrado
-     notificaciones/{id}            avisos del patrón Observer
-     reportes/{id}                  reportes de publicaciones indebidas
-   ============================================================================ */
-
 import { fbAuth, db } from './firebase.js';
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -35,7 +21,6 @@ const col = {
   reportes: collection(db, 'reportes')
 };
 
-/* ---------- Observer: canal que guarda los avisos en Firestore ---------- */
 class CanalNotificacionFirestore {
   constructor(batch, actividad, emisorId) {
     this.batch = batch;
@@ -55,19 +40,14 @@ class CanalNotificacionFirestore {
   }
 }
 
-// Cada inscrito se registra como observador de la actividad
 function suscribirInscritos(actividad, canal, excepto = null) {
   actividad.participantes
     .filter((id) => id !== excepto)
     .forEach((id) => actividad.agregarObservador(new UsuarioRegistrado({ idUsuario: id }, canal)));
 }
 
-// Se trabaja sobre una copia: si algo falla, la actividad en pantalla no cambia
 const copiar = (a) => actividadDesdeDocumento(a.idActividad, a.aDocumento());
 
-/* ==========================================================================
-   SESIÓN Y CUENTAS
-   ========================================================================== */
 export async function registrarCuenta({ nombre, correo, ciudad, pais, contrasena }) {
   const { user } = await createUserWithEmailAndPassword(fbAuth, correo, contrasena);
   await setDoc(doc(col.usuarios, user.uid), {
@@ -93,9 +73,6 @@ export async function cargarUsuario(uid) {
   return snap.exists() ? usuarioDesdePerfil(uid, snap.data()) : null;
 }
 
-/* ==========================================================================
-   ACTIVIDADES
-   ========================================================================== */
 export function escucharActividades(cb, onError) {
   const q = query(col.actividades, orderBy('creadoEn', 'desc'));
   return onSnapshot(q, (snap) => {
@@ -103,9 +80,6 @@ export function escucharActividades(cb, onError) {
   }, onError);
 }
 
-/* Carreras que guardó la versión anterior de TRAZA en la colección "rutas"
-   (campos name, city, place, pts, createdAt...). No se modifican ni se borran:
-   se convierten a Actividad solo para mostrarlas. */
 function actividadDesdeRutaAnterior(id, d) {
   const a = actividadDesdeDocumento(id, {
     tipo: 'recreativa',
@@ -134,7 +108,6 @@ export function escucharRutasAnteriores(cb, onError) {
   }, onError);
 }
 
-/** Factory Method: la fábrica del tipo elegido crea y valida la actividad. */
 export async function publicarActividad(tipo, datos, usuario) {
   const actividad = obtenerCreador(tipo).publicarActividad({
     ...datos,
@@ -150,14 +123,12 @@ export async function publicarActividad(tipo, datos, usuario) {
   return actividad;
 }
 
-/** Edita y avisa a los inscritos (Observer) en una sola escritura. */
 export async function editarActividad(a, datos, usuario) {
   if (a.creadorId !== usuario.idUsuario) throw new Error('Solo el creador puede editar la actividad.');
   const copia = copiar(a);
   const batch = writeBatch(db);
   suscribirInscritos(copia, new CanalNotificacionFirestore(batch, copia, usuario.idUsuario), usuario.idUsuario);
   const cambios = copia.editarActividad(datos);
-  // eslint-disable-next-line no-unused-vars
   const { participantes, creadorId, ...documento } = copia.aDocumento();
   batch.update(doc(col.actividades, a.idActividad), { ...documento, actualizadoEn: serverTimestamp() });
   await batch.commit();
@@ -174,9 +145,6 @@ export async function cancelarActividad(a, usuario) {
   await batch.commit();
 }
 
-/* ==========================================================================
-   INSCRIPCIONES
-   ========================================================================== */
 export async function obtenerInscripcion(idActividad, idUsuario) {
   const snap = await getDoc(doc(col.inscripciones, idInscripcion(idActividad, idUsuario)));
   return snap.exists() ? new Inscripcion({ idInscripcion: snap.id, ...snap.data() }) : null;
@@ -225,15 +193,11 @@ export function escucharMisInscripciones(idUsuario, cb, onError) {
   }, onError);
 }
 
-/* ==========================================================================
-   TIEMPOS Y CLASIFICACIÓN (Adapter)
-   ========================================================================== */
 export async function registrarTiempo(a, usuario, texto) {
   const inscripcion = await obtenerInscripcion(a.idActividad, usuario.idUsuario);
   if (!inscripcion || !inscripcion.puedeRegistrarTiempo(a)) {
     throw new Error('Solo puedes registrar tu tiempo en actividades finalizadas en las que estés inscrito.');
   }
-  // El texto del corredor se adapta al formato del sistema (segundos)
   const registro = new RegistroTiempo().registrarMarca(
     new AdaptadorTiempo(new TiempoIngresadoCorredor(texto)), a.distanciaKm);
 
@@ -249,9 +213,6 @@ export async function generarClasificacion(idActividad) {
   return RegistroTiempo.generarClasificacion(await obtenerInscripciones(idActividad));
 }
 
-/* ==========================================================================
-   NOTIFICACIONES
-   ========================================================================== */
 export function escucharNotificaciones(idUsuario, cb, onError) {
   const q = query(col.notificaciones, where('usuarioId', '==', idUsuario));
   return onSnapshot(q, (snap) => {
@@ -264,9 +225,6 @@ export function escucharNotificaciones(idUsuario, cb, onError) {
 
 export const marcarNotificacionLeida = (id) => updateDoc(doc(col.notificaciones, id), { leida: true });
 
-/* ==========================================================================
-   REPORTES DE PUBLICACIONES
-   ========================================================================== */
 export async function reportarActividad(a, usuario, motivo) {
   const texto = String(motivo ?? '').trim();
   if (texto.length < 5) throw new Error('Describe el motivo del reporte (mínimo 5 caracteres).');
@@ -288,15 +246,11 @@ export function escucharReportes(cb, onError) {
 
 export const marcarReporteAtendido = (id) => updateDoc(doc(col.reportes, id), { atendido: true });
 
-/* ==========================================================================
-   ADMINISTRACIÓN
-   ========================================================================== */
 export async function supervisarPublicacion(admin, a, aprobar) {
   const copia = copiar(a);
   const batch = writeBatch(db);
   const canal = new CanalNotificacionFirestore(batch, copia, admin.idUsuario);
   suscribirInscritos(copia, canal, admin.idUsuario);
-  // El creador también se entera de lo que pasa con su publicación
   if (copia.creadorId && !copia.estaInscrito(copia.creadorId) && copia.creadorId !== admin.idUsuario) {
     copia.agregarObservador(new UsuarioRegistrado({ idUsuario: copia.creadorId }, canal));
   }
@@ -316,17 +270,6 @@ export async function supervisarUsuario(admin, idUsuario, estado) {
   await updateDoc(doc(col.usuarios, idUsuario), { estado });
 }
 
-/* ==========================================================================
-   DATOS DE DEMOSTRACIÓN (Florencia, Caquetá: ver datosDemostracion.js)
-   Guarda en Firestore las actividades de ejemplo y copia a "actividades" las
-   carreras de la versión anterior ("rutas"). Las rutas originales no se tocan.
-   Se puede ejecutar varias veces: lo que ya existe no se repite.
-   ========================================================================== */
-/**
- * @param {object} usuario  usuario de la sesión (queda como organizador)
- * @param {Array} actuales  actividades ya cargadas (para no repetir)
- * @returns {{ ejemplos: number, rutas: number, omitidas: number }}
- */
 export async function cargarDatosDemostracion(usuario, actuales = []) {
   const resultado = { ejemplos: 0, rutas: 0, omitidas: 0 };
   const nombresPropios = new Set(actuales
@@ -340,7 +283,6 @@ export async function cargarDatosDemostracion(usuario, actuales = []) {
     resultado.ejemplos++;
   }
 
-  // Carreras de la versión anterior: se copian como actividades nuevas
   const anteriores = await getDocs(collection(db, 'rutas'));
   let dia = 5;
   for (const d of anteriores.docs) {

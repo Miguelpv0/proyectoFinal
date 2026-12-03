@@ -1,11 +1,3 @@
-/* ============================================================================
-   PÁGINA DE ACCESO (src/pages/acceso/acceso.html)
-   RF-01 Registrar cuenta · RF-02 Iniciar sesión
-   ?volver=URL  página a la que se regresa después de entrar
-   ?aviso=texto mensaje que explica por qué se pidió iniciar sesión
-   ?modo=registro abre directamente la pestaña de crear cuenta
-   ============================================================================ */
-
 import * as traza from '../../api/traza.js';
 import { $, mensajeError } from '../../utils/utilidades.js';
 import { state, alCambiar } from '../../hooks/estado.js';
@@ -14,11 +6,9 @@ import { reglasContrasena, validarRegistro, crearLimiteIntentos } from '../../va
 import { iniciarPagina } from '../../app.js';
 
 const destino = urlSegura(parametro('volver') || url('inicio'));
-let enviando = false; // mientras se registra, la sesión existe pero el perfil todavía no
+let enviando = false;
 
 const volver = () => window.location.replace(destino);
-
-/* ---------- Pestañas ---------- */
 
 function cambiarPestana(pestana) {
   const login = pestana !== 'registro';
@@ -31,9 +21,6 @@ function cambiarPestana(pestana) {
   (login ? $('#loginEmail') : $('#regName')).focus();
 }
 
-/* ---------- Reglas de la contraseña ---------- */
-
-// Firebase también limita los intentos; este límite evita insistir desde el navegador
 const permitirIntento = crearLimiteIntentos(5, 60000);
 
 function mostrarReglasContrasena(e) {
@@ -43,8 +30,6 @@ function mostrarReglasContrasena(e) {
     el.textContent = texto;
   });
 }
-
-/* ---------- Formularios ---------- */
 
 async function enviarLogin(e) {
   e.preventDefault();
@@ -101,8 +86,6 @@ async function enviarRegistro(e) {
   }
 }
 
-/* ---------- Inicio ---------- */
-
 const aviso = parametro('aviso');
 $('#authNoticeText').textContent = aviso || '';
 $('#authNotice').hidden = !aviso;
@@ -116,7 +99,6 @@ $('#formLogin').addEventListener('submit', enviarLogin);
 $('#formRegister').addEventListener('submit', enviarRegistro);
 cambiarPestana(parametro('modo'));
 
-// Si ya hay una sesión abierta, no tiene sentido mostrar el formulario
 alCambiar(() => { if (state.usuario && !enviando) volver(); });
 
 iniciarPagina({ pagina: 'acceso', actividades: false });

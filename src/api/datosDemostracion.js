@@ -1,19 +1,5 @@
-/* ============================================================================
-   DATOS DE DEMOSTRACIÓN — Florencia, Caquetá
-   Actividades con lugares reales de Florencia para mostrar el sistema en clase.
-   Los recorridos son aproximados (trazados a mano): se pueden ajustar editando
-   la actividad y volviendo a trazar la ruta en el mapa.
-
-   Lo usan:
-   - la web (botón "Cargar datos de demostración"): solo actividades próximas;
-   - scripts/admin.mjs: además agrega inscritos y carreras ya terminadas con
-     tiempos, para que se vean la clasificación y el historial.
-   No depende de Firebase ni del navegador.
-   ============================================================================ */
-
 import { RutaMapa } from '../models/rutaMapa.js';
 
-/** Fecha AAAA-MM-DD a n días de hoy (negativo = en el pasado). */
 export function enDias(n) {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -21,7 +7,6 @@ export function enDias(n) {
   return d.toISOString().slice(0, 10);
 }
 
-/* Recorridos aproximados [lat, lng] */
 export const RECORRIDOS = {
   malecon: [[1.6178, -75.6112], [1.6163, -75.6090], [1.6147, -75.6070], [1.6131, -75.6052],
     [1.6114, -75.6033], [1.6098, -75.6012], [1.6085, -75.5990]],
@@ -44,7 +29,6 @@ export const RECORRIDOS = {
     [1.5960, -75.5900]]
 };
 
-/** Si la actividad tiene recorrido, la distancia sale del mapa. */
 export function conRecorrido({ recorrido, ...datos }) {
   if (!recorrido) return datos;
   const ruta = new RutaMapa(RECORRIDOS[recorrido]);
@@ -53,7 +37,6 @@ export function conRecorrido({ recorrido, ...datos }) {
 
 const FLORENCIA = { ciudad: 'Florencia', pais: 'Colombia' };
 
-/** Actividades próximas: [tipo, datos, inscritosDeEjemplo] */
 export const EJEMPLOS = [
   ['recreativa', {
     ...FLORENCIA, nombre: 'Trote por el malecón del río Hacha',
@@ -135,7 +118,6 @@ export const EJEMPLOS = [
   }, 8]
 ];
 
-/** Carreras que ya se realizaron, con los tiempos de los corredores (para la clasificación). */
 export const CARRERAS_TERMINADAS = [
   ['competencia', {
     ...FLORENCIA, nombre: 'Carrera Aniversario de Florencia 3K',
@@ -157,11 +139,9 @@ export const CARRERAS_TERMINADAS = [
   }, ['8:40', '9:12', '9:55', '10:30', '11:05', '11:48', '12:20', '13:45']]
 ];
 
-/** Corredores ficticios para las inscripciones de ejemplo (80 combinaciones de nombre y apellido). */
 const NOMBRES = ['Laura', 'Andrés', 'Valentina', 'Camilo', 'Daniela', 'Santiago', 'Juliana', 'Felipe',
   'Natalia', 'Mateo', 'Sofía', 'Julián', 'Paula', 'Sebastián', 'Mariana', 'Diego'];
 const APELLIDOS = ['Gómez', 'Rojas', 'Ortiz', 'Vargas', 'Muñoz'];
-// Cada nombre se combina con los 5 apellidos, en distinto orden por vuelta
 export const CORREDORES = APELLIDOS.flatMap((_, j) => NOMBRES.map((nombre, i) => ({
   id: `demo-corredor-${String(j * NOMBRES.length + i + 1).padStart(2, '0')}`,
   nombre: `${nombre} ${APELLIDOS[(i + j) % APELLIDOS.length]}`

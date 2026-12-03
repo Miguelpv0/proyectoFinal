@@ -1,9 +1,3 @@
-/* ============================================================================
-   PÁGINA CREAR / EDITAR ACTIVIDAD (pages/crear.html)
-   RF-03 Crear y publicar carreras · RF-04 Editar carreras propias (?editar=id)
-   El tipo elegido decide qué fábrica crea la actividad (Factory Method).
-   ============================================================================ */
-
 import * as traza from '../../api/traza.js';
 import { NIVELES_DIFICULTAD, ENFOQUES_ENTRENAMIENTO, ESTADOS } from '../../patterns/factoryActividad.js';
 import { $, $$, esc, toast, hoyISO, mensajeError } from '../../utils/utilidades.js';
@@ -17,11 +11,10 @@ import {
 
 const form = $('#formActividad');
 const idEdicion = parametro('editar');
-let editando = null; // Actividad en edición
+let editando = null;
 const valor = (id) => $(id).value.trim();
 const opciones = (lista) => lista.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
 
-/** Muestra solo los campos propios del tipo elegido. */
 function mostrarCamposTipo() {
   const tipo = $('#aTipo').value;
   $$('[data-campo-tipo]').forEach((el) => { el.hidden = el.dataset.campoTipo !== tipo; });
@@ -50,8 +43,6 @@ function leerFormulario() {
   };
 }
 
-/* ---------- Edición (RF-04) ---------- */
-
 function llenarFormulario(a) {
   const campos = {
     '#aTipo': a.tipo, '#aNombre': a.nombre, '#aDescripcion': a.descripcion, '#aFecha': a.fecha,
@@ -62,7 +53,7 @@ function llenarFormulario(a) {
   Object.entries(campos).forEach(([id, v]) => { if (v !== undefined) $(id).value = v; });
   mostrarCamposTipo();
   cargarRecorrido(a.ruta?.coordenadas);
-  $('#aDistancia').value = a.distanciaKm ?? ''; // conservar la distancia guardada
+  $('#aDistancia').value = a.distanciaKm ?? '';
 }
 
 function prepararEdicion() {
@@ -78,12 +69,10 @@ function prepararEdicion() {
   $('#crearTitulo').textContent = 'Edita tu actividad';
   $('#editNombre').textContent = a.nombre;
   $('#editBanner').hidden = false;
-  $('#aTipo').disabled = true; // El tipo lo fijó la fábrica al crear la actividad
+  $('#aTipo').disabled = true;
   $('#btnPublicar').textContent = 'Guardar cambios';
   llenarFormulario(a);
 }
-
-/* ---------- Guardar ---------- */
 
 async function guardar(e) {
   e.preventDefault();
@@ -94,7 +83,7 @@ async function guardar(e) {
   try {
     let id;
     if (editando) {
-      const actual = buscar(editando.idActividad) || editando; // versión más reciente
+      const actual = buscar(editando.idActividad) || editando;
       const cambios = await traza.editarActividad(actual, datos, state.usuario);
       const avisados = actual.participantes.filter((p) => p !== uid()).length;
       toast(cambios.length && avisados ? `Cambios guardados. Se avisó a ${avisados} inscrito(s).` : 'Cambios guardados.');
@@ -108,8 +97,6 @@ async function guardar(e) {
     btn.disabled = false;
   }
 }
-
-/* ---------- Inicio ---------- */
 
 $('#aTipo').innerHTML = opcionesTipo();
 $('#aNivel').innerHTML = opciones(NIVELES_DIFICULTAD);
@@ -127,7 +114,6 @@ $('#btnDescartar').addEventListener('click', () => {
 });
 
 iniciarMapa({ trazado: true });
-// Con un recorrido trazado, la distancia se calcula sola
 alCambiarRecorrido((km) => { $('#aDistancia').value = km.toFixed(2); });
 
 iniciarPagina({ pagina: 'crear', requiere: 'sesion', render: prepararEdicion });

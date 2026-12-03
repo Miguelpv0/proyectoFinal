@@ -1,6 +1,3 @@
-/* Pruebas del dominio y de los patrones de diseño (sin Firebase).
-   Ejecutar con:  npm test */
-
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

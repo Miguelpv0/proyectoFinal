@@ -1,22 +1,13 @@
-/* ============================================================================
-   NAVEGACIÓN SOBRE EL RECORRIDO (estilo navegador GPS)
-   - Simular recorrido: un corredor virtual avanza por la ruta a 5:30 min/km
-     (con aceleración x10, x30, x60) para mostrar la guía sin salir a correr.
-   - GPS real: sigue la ubicación del teléfono mientras se corre.
-   En ambos casos muestra la siguiente indicación ("En 120 m, gira a la
-   derecha"), lo recorrido, lo que falta, el tiempo y el ritmo, y lo dice en voz alta.
-   ============================================================================ */
-
 import { GuiaRuta, frase, formatearDistancia } from '../../models/guiaRuta.js';
 import { RegistroTiempo } from '../../patterns/adaptadorTiempo.js';
 import { mostrarCorredor, mostrarAvance, terminarNavegacion } from '../mapa/mapa.js';
 import { icono } from '../iconos/iconos.js';
 import { toast, store } from '../../utils/utilidades.js';
 
-const RITMO_S_POR_KM = 330;                 // 5:30 min/km
-const VELOCIDAD_MS = 1000 / RITMO_S_POR_KM;  // metros por segundo del corredor virtual
+const RITMO_S_POR_KM = 330;
+const VELOCIDAD_MS = 1000 / RITMO_S_POR_KM;
 const TICK_MS = 200;
-const UMBRALES = [200, 50, 15];             // metros en los que se repite la indicación por voz
+const UMBRALES = [200, 50, 15];
 
 const ICONO_INDICACION = {
   recto: 'recto', derecha: 'derecha', izquierda: 'izquierda',
@@ -27,21 +18,19 @@ const ICONO_INDICACION = {
 let guia = null;
 let raiz = null;
 const sesion = {
-  modo: null,          // 'simulacion' | 'gps' | null
+  modo: null,
   pausada: false,
-  recorrido: 0,        // metros sobre la ruta
-  tiempo: 0,           // segundos
+  recorrido: 0,
+  tiempo: 0,
   inicioReal: 0,
   temporizador: null,
-  vigilancia: null,    // id de watchPosition
+  vigilancia: null,
   bloqueoPantalla: null,
   ultimoAviso: '',
   fuera: false
 };
 
 const $n = (sel) => raiz.querySelector(sel);
-
-/* ---------- Voz ---------- */
 
 let vozActiva = store.get('traza.voz', 'si') === 'si';
 
@@ -62,8 +51,6 @@ function pintarBotonVoz() {
   b.setAttribute('aria-pressed', String(vozActiva));
   b.title = vozActiva ? 'Silenciar indicaciones de voz' : 'Activar indicaciones de voz';
 }
-
-/* ---------- Panel ---------- */
 
 const plantilla = () => `
   <div class="nav-panel">
@@ -131,8 +118,6 @@ function controles(activo) {
   raiz.classList.toggle('activa', activo);
 }
 
-/* ---------- Avisos por voz ---------- */
-
 function avisar(p) {
   if (p.fueraDeRuta !== sesion.fuera) {
     sesion.fuera = p.fueraDeRuta;
@@ -148,8 +133,6 @@ function avisar(p) {
   if (primera || banda !== 'lejos') hablar(frase(s));
 }
 
-/* ---------- Avance ---------- */
-
 function actualizar(posicion, { seguir = true } = {}) {
   const p = guia.progreso(posicion, sesion.recorrido);
   sesion.recorrido = p.recorrido;
@@ -160,7 +143,6 @@ function actualizar(posicion, { seguir = true } = {}) {
   if (p.llegada) llegar();
 }
 
-// 725 s → "12 minutos y 5 segundos"
 function tiempoHablado(segundos) {
   const h = Math.floor(segundos / 3600);
   const m = Math.floor((segundos % 3600) / 60);
@@ -184,8 +166,6 @@ function llegar() {
   detener({ conservarPanel: true });
 }
 
-/* ---------- Simulación ---------- */
-
 function pasoSimulacion() {
   if (sesion.pausada) return;
   const factor = Number($n('#navVelocidad').value) || 1;
@@ -206,8 +186,6 @@ function pausar() {
   $n('#navPausa').innerHTML = sesion.pausada ? `${icono('play')} Continuar` : `${icono('pausa')} Pausa`;
 }
 
-/* ---------- GPS real ---------- */
-
 async function usarGps() {
   if (!('geolocation' in navigator)) {
     toast('Tu navegador no permite usar la ubicación.');
@@ -216,8 +194,8 @@ async function usarGps() {
   reiniciarSesion('gps');
   $n('#navTexto').textContent = 'Buscando tu ubicación…';
   try {
-    sesion.bloqueoPantalla = await navigator.wakeLock?.request('screen'); // la pantalla no se apaga
-  } catch { /* no disponible: se sigue sin bloqueo */ }
+    sesion.bloqueoPantalla = await navigator.wakeLock?.request('screen');
+  } catch { }
   let primera = true;
   sesion.vigilancia = navigator.geolocation.watchPosition((pos) => {
     sesion.tiempo = (Date.now() - sesion.inicioReal) / 1000;
@@ -229,8 +207,6 @@ async function usarGps() {
     detener();
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
 }
-
-/* ---------- Control de la sesión ---------- */
 
 function reiniciarSesion(modo) {
   detener({ conservarPanel: true, silencioso: true });
@@ -269,20 +245,15 @@ function conectar() {
   });
 }
 
-/**
- * Dibuja el panel de navegación para un recorrido.
- * @param {HTMLElement} contenedor
- * @param {import('../../models/rutaMapa.js').RutaMapa} ruta
- */
 export function iniciarNavegacion(contenedor, ruta) {
   if (!contenedor || !ruta?.esValida()) return;
   const clave = JSON.stringify(ruta.coordenadas);
-  if (raiz === contenedor && contenedor.dataset.ruta === clave) return; // ya está listo
+  if (raiz === contenedor && contenedor.dataset.ruta === clave) return;
   if (raiz) detener({ conservarPanel: true, silencioso: true });
   raiz = contenedor;
   raiz.dataset.ruta = clave;
   guia = new GuiaRuta(ruta.coordenadas);
   raiz.innerHTML = plantilla();
   conectar();
-  window.speechSynthesis?.getVoices(); // algunos navegadores cargan las voces de forma diferida
+  window.speechSynthesis?.getVoices();
 }

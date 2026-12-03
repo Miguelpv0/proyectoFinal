@@ -1,10 +1,3 @@
-/* ============================================================================
-   ICONOS
-   Iconos de línea en SVG que toman el color del texto (currentColor).
-   - En JavaScript:  icono('pin')
-   - En HTML:        <i data-icono="pin"></i>  (los reemplaza pintarIconos())
-   ============================================================================ */
-
 const TRAZOS = {
   buscar: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
@@ -22,7 +15,6 @@ const TRAZOS = {
   editar: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
   pulso: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  // Indicaciones de navegación
   recto: '<path d="M12 20V4M6 10l6-6 6 6"/>',
   derecha: '<path d="M6 20v-8a4 4 0 0 1 4-4h9M15 4l4 4-4 4"/>',
   izquierda: '<path d="M18 20v-8a4 4 0 0 0-4-4H5M9 4L5 8l4 4"/>',
@@ -38,7 +30,6 @@ const TRAZOS = {
   gps: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'
 };
 
-/** Devuelve el SVG del icono. */
 export function icono(nombre, clase = '') {
   const trazo = TRAZOS[nombre];
   if (!trazo) return '';
@@ -46,7 +37,6 @@ export function icono(nombre, clase = '') {
     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazo}</svg>`;
 }
 
-/** Reemplaza los <i data-icono="..."> del HTML estático por su SVG. */
 export function pintarIconos(raiz = document) {
   raiz.querySelectorAll('i[data-icono]').forEach((el) => {
     el.outerHTML = icono(el.dataset.icono, el.className);

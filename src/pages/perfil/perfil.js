@@ -1,9 +1,3 @@
-/* ============================================================================
-   PÁGINA DE PERFIL (pages/perfil/perfil.html) — RF-10
-   Actividades creadas, inscripciones, historial y notificaciones (Observer).
-   Pestaña inicial con ?tab=creadas|inscripciones|historial|notificaciones
-   ============================================================================ */
-
 import * as traza from '../../api/traza.js';
 import { ESTADOS } from '../../patterns/factoryActividad.js';
 import { RegistroTiempo } from '../../patterns/adaptadorTiempo.js';
@@ -17,11 +11,10 @@ import {
 import { iniciarPagina } from '../../app.js';
 
 const PESTANAS = ['creadas', 'inscripciones', 'historial', 'notificaciones'];
-let misInscripciones = []; // Inscripcion[] del usuario
-let escuchando = null;     // id del usuario cuyas inscripciones se escuchan
+let misInscripciones = [];
+let escuchando = null;
 
 const titulo = (a) => esc(a.nombre);
-// Inscripción activa en una actividad que todavía no se realiza
 const esProxima = (i, a) => i.activa && a.estado === ESTADOS.PUBLICADA && !a.finalizada();
 
 function mostrarPestana(pestana) {
@@ -33,8 +26,6 @@ function mostrarPestana(pestana) {
   });
   $$('.tab-pane').forEach((p) => { p.hidden = p.id !== `pane-${elegida}`; });
 }
-
-/* ---------- Pestañas ---------- */
 
 function renderCreadas() {
   const creadas = ordenarPorFecha(state.actividades.filter(esCreador));
@@ -67,7 +58,6 @@ function resultadoHistorial(i, a) {
     RegistroTiempo.formatearRitmo(i.ritmoPromedio)}</span>`;
 }
 
-// Historial: actividades finalizadas, retiros y actividades canceladas o suspendidas
 function renderHistorial(conActividad) {
   const historial = conActividad
     .filter(({ i, a }) => !esProxima(i, a))
@@ -101,8 +91,6 @@ function renderNotificaciones() {
   }).join('') : textoVacio('No tienes notificaciones.');
 }
 
-/* ---------- Dibujo de la página ---------- */
-
 function escucharInscripciones() {
   const u = state.usuario;
   if (!u || escuchando === u.idUsuario) return;
@@ -115,7 +103,7 @@ function escucharInscripciones() {
 
 function render() {
   const u = state.usuario;
-  if (!u) return; // la sesión redirige a la página de acceso si no hay usuario
+  if (!u) return;
   escucharInscripciones();
 
   $('#perfilDatos').textContent = [
@@ -130,8 +118,6 @@ function render() {
   renderNotificaciones();
 }
 
-/* ---------- Inicio ---------- */
-
 registrarAcciones({
   registro: { leer: (id) => ejecutar(() => traza.marcarNotificacionLeida(id)) }
 });
@@ -139,5 +125,5 @@ registrarAcciones({
 $$('.tab').forEach((t) => t.addEventListener('click', () => mostrarPestana(t.dataset.tab)));
 mostrarPestana(parametro('tab'));
 $('#btnDemo').addEventListener('click', (e) => cargarDemostracion(e.currentTarget));
-alCambiar(() => {}); // el render se registra en iniciarPagina
+alCambiar(() => {});
 iniciarPagina({ pagina: 'perfil', requiere: 'sesion', render });

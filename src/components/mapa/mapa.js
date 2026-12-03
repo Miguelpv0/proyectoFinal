@@ -1,29 +1,22 @@
-/* ============================================================================
-   MAPA (Leaflet)
-   Componente reutilizable con dos modos:
-     - trazado: el usuario marca el recorrido (página Crear).
-     - vista:   se muestra el recorrido de una actividad (página Actividad).
-   ============================================================================ */
-
 import { RutaMapa, distanciaTotal } from '../../models/rutaMapa.js';
 import { $, $$, toast } from '../../utils/utilidades.js';
 import { EVENTO_TEMA } from '../../themes/tema.js';
 import { icono } from '../iconos/iconos.js';
 
-const CENTRO_INICIAL = [1.6144, -75.6062]; // Florencia, Caquetá
-const RITMO_MIN_POR_KM = 5.5;              // 5:30 min/km
+const CENTRO_INICIAL = [1.6144, -75.6062];
+const RITMO_MIN_POR_KM = 5.5;
 
 let map = null;
-let linea = null;            // recorrido que se está trazando
-let capaVista = null;        // recorrido de una actividad
+let linea = null;
+let capaVista = null;
 let marcadoresVista = [];
 let marcadorUbicacion = null;
 let capasBase = null;
-let navegando = false;        // true mientras se sigue al corredor
+let navegando = false;
 let marcadorCorredor = null;
-let lineaAvance = null;      // tramo ya recorrido
+let lineaAvance = null;
 
-const puntos = [];           // coordenadas [lat, lng] del recorrido trazado
+const puntos = [];
 const marcadoresTrazado = [];
 let alCambiarDistancia = () => {};
 
@@ -40,8 +33,6 @@ export function tiempoEstimado(km) {
   if (m > 0) return `${m} min${s > 0 ? ` ${s} s` : ''}`;
   return `${s} s`;
 }
-
-/* ---------- Capas ---------- */
 
 function crearCapasBase() {
   const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -63,8 +54,6 @@ function cambiarCapa(clave) {
   capasBase[clave].addTo(map);
   $$('.layer-btn[data-layer]').forEach((btn) => btn.classList.toggle('active', btn.dataset.layer === clave));
 }
-
-/* ---------- Marcadores ---------- */
 
 function marcador(latlng, clase, html, tam, tooltip, z) {
   const m = L.marker(latlng, {
@@ -115,8 +104,6 @@ function actualizarColores() {
   dibujarMarcadores();
 }
 
-/* ---------- Modo trazado ---------- */
-
 function actualizarResumen() {
   linea.setLatLngs(puntos);
   const km = distanciaTotal(puntos);
@@ -127,7 +114,7 @@ function actualizarResumen() {
   if (puntos.length >= 2) alCambiarDistancia(km);
   dibujarMarcadores();
   kmEl.classList.remove('bump');
-  void kmEl.offsetWidth; // reinicia la animación
+  void kmEl.offsetWidth;
   kmEl.classList.add('bump');
 }
 
@@ -139,7 +126,6 @@ export function limpiarRecorrido() {
   if (linea) actualizarResumen();
 }
 
-/** Carga un recorrido guardado para editarlo. */
 export function cargarRecorrido(coordenadas = []) {
   puntos.length = 0;
   puntos.push(...coordenadas);
@@ -148,10 +134,8 @@ export function cargarRecorrido(coordenadas = []) {
   if (puntos.length >= 2) map.fitBounds(L.latLngBounds(puntos), { padding: [45, 45] });
 }
 
-/** Recorrido trazado actualmente, o null si tiene menos de 2 puntos. */
 export const obtenerRecorrido = () => (puntos.length >= 2 ? new RutaMapa(puntos) : null);
 
-/** Registra quién recibe la distancia cuando cambia el recorrido (el formulario). */
 export const alCambiarRecorrido = (fn) => { alCambiarDistancia = fn; };
 
 function ubicarUsuario() {
@@ -187,9 +171,6 @@ function activarTrazado() {
   actualizarResumen();
 }
 
-/* ---------- Modo vista ---------- */
-
-/** Muestra el recorrido de una actividad (RutaMapa). */
 export function mostrarRecorrido(ruta) {
   if (!map || !ruta) return;
   capaVista?.remove();
@@ -198,13 +179,9 @@ export function mostrarRecorrido(ruta) {
   capaVista = L.polyline(c, { color: colorAcento(), weight: 5, className: 'route-line' }).addTo(map);
   marcadoresVista = [marcadorSalida(c[0]).addTo(map), marcadorMeta(c[c.length - 1]).addTo(map)];
   map.invalidateSize();
-  // Durante la navegación la vista sigue al corredor: no se reencuadra
   if (!navegando) map.fitBounds(capaVista.getBounds(), { padding: [35, 35] });
 }
 
-/* ---------- Navegación (corredor sobre el recorrido) ---------- */
-
-/** Mueve el marcador del corredor y, si se pide, centra el mapa en él. */
 export function mostrarCorredor(latlng, { seguir = true, zoom = null } = {}) {
   if (!map) return;
   navegando = true;
@@ -221,7 +198,6 @@ export function mostrarCorredor(latlng, { seguir = true, zoom = null } = {}) {
   else if (seguir) map.panTo(latlng, { animate: true, duration: 0.25 });
 }
 
-/** Pinta el tramo ya recorrido encima de la ruta. */
 export function mostrarAvance(coordenadas) {
   if (!map) return;
   if (!lineaAvance) {
@@ -231,7 +207,6 @@ export function mostrarAvance(coordenadas) {
   }
 }
 
-/** Quita el corredor y el avance, y vuelve a mostrar la ruta completa. */
 export function terminarNavegacion() {
   navegando = false;
   marcadorCorredor?.remove();
@@ -240,8 +215,6 @@ export function terminarNavegacion() {
   lineaAvance = null;
   if (map && capaVista) map.fitBounds(capaVista.getBounds(), { padding: [35, 35] });
 }
-
-/* ---------- Pantalla completa (para proyectar el recorrido) ---------- */
 
 function activarPantallaCompleta() {
   const boton = $('#btnPantallaCompleta');
@@ -267,13 +240,6 @@ function activarPantallaCompleta() {
   });
 }
 
-/* ---------- Inicio ---------- */
-
-/**
- * Crea el mapa en el elemento #map.
- * @param {{ trazado?: boolean }} opciones trazado = true activa el dibujo del recorrido
- * @returns {boolean} false si Leaflet no está disponible
- */
 export function iniciarMapa({ trazado = false } = {}) {
   if (typeof L === 'undefined') {
     $('#map').innerHTML = '<p class="map-error">No se pudo cargar el mapa. Recarga la página.</p>';

@@ -1,6 +1,3 @@
-/* Página de inicio: portada, cómo funciona, populares y actividades de mi ciudad */
-
-/* ---------- Portada ---------- */
 .hero {
   position: relative;
   display: grid;
@@ -19,7 +16,6 @@
   animation: drift 22s ease-in-out infinite alternate;
 }
 
-/* Oscurece la foto a la izquierda (donde va el texto) y la funde con el fondo abajo */
 .hero::after {
   content: "";
   position: absolute;
@@ -98,7 +94,6 @@ h1 .acento {
   animation-delay: calc(var(--i) * .12s + .1s);
 }
 
-/* Cifras en vivo */
 .cifras {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -133,7 +128,6 @@ h1 .acento {
   font-stretch: 75%;
 }
 
-/* ---------- Cómo funciona ---------- */
 .pasos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -190,7 +184,6 @@ h1 .acento {
   font-size: .95rem;
 }
 
-/* ---------- Mi ciudad ---------- */
 .city-selector-badge {
   display: flex;
   align-items: center;

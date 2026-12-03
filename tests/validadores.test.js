@@ -1,4 +1,3 @@
-// Pruebas de las validaciones del acceso (src/validators/acceso.js)
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -32,6 +31,6 @@ describe('Validaciones de acceso', () => {
     const permitir = crearLimiteIntentos(5, 60000);
     for (let i = 0; i < 5; i++) assert.ok(permitir(1000 + i));
     assert.ok(!permitir(2000));
-    assert.ok(permitir(61001)); // pasado el minuto se vuelve a permitir
+    assert.ok(permitir(61001));
   });
 });

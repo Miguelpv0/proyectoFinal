@@ -1,9 +1,3 @@
-/* ============================================================================
-   PÁGINA DE BÚSQUEDA (pages/buscar.html) — RF-06
-   Busca actividades por ciudad o municipio y por tipo. La persona visitante
-   también puede usarla sin iniciar sesión.
-   ============================================================================ */
-
 import { Usuario } from '../../models/usuarios.js';
 import { $, $$, esc } from '../../utils/utilidades.js';
 import { state } from '../../hooks/estado.js';
@@ -34,7 +28,6 @@ function render() {
     </div>`);
 }
 
-// Mantiene la búsqueda en la dirección (?ciudad=) para poder compartirla o volver atrás
 function guardarEnDireccion() {
   const u = new URL(window.location.href);
   const q = busqueda.value.trim();

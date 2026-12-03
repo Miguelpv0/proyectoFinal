@@ -1,9 +1,3 @@
-/* ============================================================================
-   PLANTILLAS HTML
-   Fragmentos de HTML reutilizables: tarjetas, etiquetas, botones y listas.
-   Todo texto que viene de los datos pasa por esc() antes de insertarse.
-   ============================================================================ */
-
 import { ESTADOS, TIPOS_ACTIVIDAD } from '../patterns/factoryActividad.js';
 import { esc } from '../utils/utilidades.js';
 import { estaInscrito } from '../hooks/estado.js';
@@ -26,7 +20,6 @@ export function fechaLegible(a) {
   return `${dia} · ${a.hora}`;
 }
 
-/** Próximas primero (la más cercana arriba) y después las finalizadas (la más reciente arriba). */
 export const ordenarPorFecha = (lista) => [...lista].sort((a, b) => {
   if (a.finalizada() !== b.finalizada()) return a.finalizada() ? 1 : -1;
   const ta = a.fechaHora()?.getTime() ?? 0;
@@ -42,11 +35,9 @@ export function etiquetaEstado(a) {
   return '<span class="tag tag-ok">Próxima</span>';
 }
 
-/** Botón con acción. Lo atiende el manejador de clics de acciones.js. */
 export const boton = (act, id, texto, { primario = false } = {}) =>
   `<button type="button" class="btn sm${primario ? '' : ' ghost'}" data-act="${act}" data-id="${esc(id)}">${texto}</button>`;
 
-/** Enlace con aspecto de botón hacia otra página. */
 export const enlace = (pagina, parametros, texto, { primario = false } = {}) =>
   `<a class="btn sm${primario ? '' : ' ghost'}" href="${esc(url(pagina, parametros))}">${texto}</a>`;
 
@@ -54,7 +45,6 @@ export const enlaceDetalle = (a, texto = 'Detalle', opciones) => enlace('activid
 
 const botonInactivo = (texto) => `<button class="btn sm" type="button" disabled>${texto}</button>`;
 
-/** Botón principal de una actividad según su estado y el del usuario. */
 export function botonPrincipal(a) {
   const id = a.idActividad;
   if (a.versionAnterior) return enlaceDetalle(a, 'Ver recorrido', { primario: true });
@@ -99,17 +89,14 @@ export function crearTarjeta(a) {
   return el;
 }
 
-/** Dibuja tarjetas en una cuadrícula; si no hay, muestra el HTML de estado vacío. */
 export function pintarGrid(grid, lista, htmlVacio = '') {
   grid.replaceChildren(...lista.map(crearTarjeta));
   if (!lista.length) grid.innerHTML = htmlVacio;
 }
 
-/** Opciones <select> con los tipos de actividad que ofrecen las fábricas. */
 export const opcionesTipo = () =>
   TIPOS_ACTIVIDAD.map((t) => `<option value="${t.tipo}">${esc(t.etiqueta)}</option>`).join('');
 
-/** Fila de las listas del perfil y del panel de administración. */
 export const filaLista = (titulo, detalle, acciones, extra = '') => `
   <div class="item">
     <div class="item-info"><strong>${titulo}</strong><span class="mut">${detalle}</span>${extra}</div>
