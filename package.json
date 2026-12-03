@@ -1,0 +1,30 @@
+{
+  "name": "traza-running-platform",
+  "version": "1.0.0",
+  "description": "TRAZA - Plataforma Comunitaria de Running y Rutas con Geolocalización y Autenticación Segura",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "keywords": [
+    "running",
+    "routes",
+    "leaflet",
+    "auth",
+    "jwt",
+    "bcrypt",
+    "fullstack"
+  ],
+  "author": "TRAZA Dev Team",
+  "license": "MIT"
+}
