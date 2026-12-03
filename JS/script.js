@@ -1,5 +1,17 @@
 'use strict';
 
+import { fbAuth, db } from './firebase.js';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {
+  collection, doc, addDoc, setDoc, getDoc, updateDoc,
+  onSnapshot, query, orderBy, arrayUnion, arrayRemove, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
 (() => {
   /* ==========================================================================
      1. UTILIDADES Y ALMACENAMIENTO SEGURO
@@ -97,12 +109,24 @@
 
   // Estado reactivo de rutas e inscripciones
   const state = {
-    saved: store.get('traza.saved', []),             // Rutas comunitarias creadas por usuarios
-    joined: new Set(store.get('traza.joined', [])),  // IDs de carreras inscritas
+    saved: [],          // Rutas comunitarias: llegan desde Firestore (colección "rutas")
+    joined: new Set(),  // IDs de carreras inscritas: llegan de usuarios/{uid}.inscritas
     activeCity: 'Madrid'
   };
 
   const allRoutes = () => [...state.saved, ...SEED_RACES];
+
+  // Firestore no acepta arreglos dentro de arreglos ([[lat, lng], ...]),
+  // así que los puntos se guardan como objetos y se convierten al leerlos.
+  const toFirestorePts = (points) => points.map(([lat, lng]) => ({ lat, lng }));
+  const fromFirestorePts = (points = []) => points.map((p) => [p.lat, p.lng]);
+
+  // Inscritos de una ruta:
+  // - Demo: número fijo + 1 si el usuario actual está inscrito.
+  // - Comunidad: largo del arreglo "participantes" guardado en Firestore.
+  const inscritos = (r) => (r.isDemo
+    ? r.base + (state.joined.has(r.id) ? 1 : 0)
+    : (r.participantes || []).length);
 
   /* ==========================================================================
      3. VARIABLES Y ESTADO DE MAPA (LEAFLET.JS)
@@ -152,11 +176,29 @@
     };
   };
 
+  // Traduce los códigos de error de Firebase Authentication a mensajes en español
+  const mensajeError = (code) => ({
+    'auth/email-already-in-use': 'Este correo ya está registrado. Por favor inicia sesión.',
+    'auth/invalid-email': 'El formato del correo electrónico no es válido.',
+    'auth/invalid-credential': 'Credenciales incorrectas. Verifica tu email y contraseña.',
+    'auth/weak-password': 'La contraseña es demasiado débil.',
+    'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a intentar.',
+    'auth/network-request-failed': 'Sin conexión. Revisa tu internet.',
+    'auth/operation-not-allowed': 'El registro con correo no está activado en Firebase.'
+  }[code] || 'Ocurrió un error. Intenta de nuevo.');
+
+  // Lee el perfil del usuario desde Firestore (usuarios/{uid})
+  async function cargarPerfil(uid) {
+    const snap = await getDoc(doc(db, 'usuarios', uid));
+    if (!snap.exists()) return false;
+    const p = snap.data();
+    auth.user = { id: uid, name: p.name, email: p.email, city: p.city, country: p.country };
+    state.joined = new Set(p.inscritas || []);
+    return true;
+  }
+
   const auth = {
-    user: store.get('traza.user', null),
-    users: store.get('traza.users', [
-      { id: 'u_demo', name: 'Laura Runner', email: 'laura@traza.run', city: 'Madrid', country: 'España', pass: 'Traza2026!' }
-    ]),
+    user: null, // Lo llena cargarPerfil() cuando Firebase confirma la sesión
     pendingAction: null,
 
     isAuthenticated() {
@@ -444,7 +486,7 @@
   /* ==========================================================================
      8. CREACIÓN DE RUTAS (INTERCEPTADA POR AUTENTICACIÓN)
      ========================================================================== */
-  function executeSaveRoute() {
+  async function executeSaveRoute() {
     const name = $('#rname').value.trim();
     const place = $('#rplace').value.trim() || `${auth.user?.city || 'Madrid'}, ${auth.user?.country || 'España'}`;
     const err = $('#err');
@@ -459,25 +501,31 @@
     }
     err.textContent = '';
 
+    const uid = auth.user.id;
     const newRoute = {
-      id: `u_${Date.now()}`,
       name,
       place,
       city: auth.user?.city || place.split(',')[0].trim(),
       country: auth.user?.country || 'España',
       author: auth.user?.name || 'Comunidad Runner',
-      authorId: auth.user?.id,
+      authorId: uid,
       img: DEFAULT_IMG,
       cap: 50,
-      base: 1, // El autor queda inscrito automáticamente
-      pts: pts.map((p) => [...p]),
-      createdAt: new Date().toISOString()
+      participantes: [uid], // El autor queda inscrito automáticamente
+      pts: toFirestorePts(pts),
+      createdAt: serverTimestamp() // Hora del servidor de Firebase, no la del PC
     };
 
-    state.saved.unshift(newRoute);
-    state.joined.add(newRoute.id);
-    store.set('traza.saved', state.saved);
-    store.set('traza.joined', [...state.joined]);
+    try {
+      // addDoc crea el documento y Firestore le asigna un ID único
+      const ref = await addDoc(collection(db, 'rutas'), newRoute);
+      await updateDoc(doc(db, 'usuarios', uid), { inscritas: arrayUnion(ref.id) });
+      state.joined.add(ref.id);
+    } catch (error) {
+      console.error(error);
+      err.textContent = 'No se pudo guardar la ruta. Revisa tu conexión e intenta de nuevo.';
+      return;
+    }
 
     clearRoute();
     $('#form').reset();
@@ -540,12 +588,13 @@
       </div>`;
 
     paintCardState(el, r);
+    watch(el); // Activa la animación de entrada (si no, la tarjeta queda con opacity: 0)
     return el;
   }
 
   function paintCardState(el, r) {
     const on = state.joined.has(r.id);
-    const n = r.base + (on ? 1 : 0);
+    const n = inscritos(r);
     const full = n >= r.cap && !on;
     const bar = el.querySelector('.bar');
     const btn = el.querySelector('[data-act="join"]');
@@ -586,8 +635,25 @@
     }
   }
 
-  function executeToggleJoin(r, cardEl) {
+  async function executeToggleJoin(r) {
+    const uid = auth.user.id;
     const on = state.joined.has(r.id);
+    // arrayUnion agrega un valor al arreglo sin duplicarlo; arrayRemove lo quita
+    const cambio = on ? arrayRemove : arrayUnion;
+
+    try {
+      // 1. Guardar en el perfil del usuario qué carreras tiene
+      await updateDoc(doc(db, 'usuarios', uid), { inscritas: cambio(r.id) });
+      // 2. Si es una ruta de la comunidad, actualizar también su lista de participantes
+      if (!r.isDemo) {
+        await updateDoc(doc(db, 'rutas', r.id), { participantes: cambio(uid) });
+      }
+    } catch (error) {
+      console.error(error);
+      toast('No se pudo actualizar tu inscripción. Intenta de nuevo.');
+      return;
+    }
+
     if (on) {
       state.joined.delete(r.id);
       toast(`Cancelaste tu inscripción en "${r.name}".`);
@@ -595,8 +661,7 @@
       state.joined.add(r.id);
       toast(`¡Listo! Te inscribiste con éxito en "${r.name}".`);
     }
-    store.set('traza.joined', [...state.joined]);
-    $$(`.card[data-id="${r.id}"]`).forEach((c) => paintCardState(c, r));
+    renderAllSections();
   }
 
   /* ==========================================================================
@@ -664,9 +729,7 @@
     grid.innerHTML = '';
 
     const sorted = [...allRoutes()].sort((a, b) => {
-      const countA = a.base + (state.joined.has(a.id) ? 1 : 0);
-      const countB = b.base + (state.joined.has(b.id) ? 1 : 0);
-      return countB - countA;
+      return inscritos(b) - inscritos(a);
     });
 
     sorted.forEach((r, i) => {
@@ -817,7 +880,7 @@
     });
   }
 
-  $('#formLogin').addEventListener('submit', (e) => {
+  $('#formLogin').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = $('#loginEmail').value.trim().toLowerCase();
     const pass = $('#loginPassword').value;
@@ -835,22 +898,28 @@
       return;
     }
 
-    const found = auth.users.find((u) => u.email.toLowerCase() === email && u.pass === pass);
-    if (!found) {
-      errEl.textContent = 'Credenciales incorrectas. Verifica tu email y contraseña.';
+    try {
+      // Firebase Authentication comprueba el correo y la contraseña
+      const cred = await signInWithEmailAndPassword(fbAuth, email, pass);
+      const ok = await cargarPerfil(cred.user.uid);
+      if (!ok) {
+        await signOut(fbAuth);
+        errEl.textContent = 'No encontramos tu perfil. Crea tu cuenta de nuevo.';
+        return;
+      }
+    } catch (error) {
+      errEl.textContent = mensajeError(error.code);
       return;
     }
 
-    auth.user = { id: found.id, name: found.name, email: found.email, city: found.city, country: found.country };
-    store.set('traza.user', auth.user);
     updateAuthHeaderUI();
     closeAuthModal();
     toast(`¡Bienvenido de nuevo, ${auth.user.name}!`);
-    renderCommunitySection();
+    renderAllSections();
     auth.executePendingAction();
   });
 
-  $('#formRegister').addEventListener('submit', (e) => {
+  $('#formRegister').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('#regName').value.trim();
     const email = $('#regEmail').value.trim().toLowerCase();
@@ -866,11 +935,6 @@
       return;
     }
 
-    if (auth.users.some((u) => u.email.toLowerCase() === email)) {
-      errEl.textContent = 'Este correo ya está registrado. Por favor inicia sesión.';
-      return;
-    }
-
     const rules = validatePasswordRules(pass);
     if (!rules.length || !rules.upper || !rules.number || !rules.special) {
       errEl.textContent = 'La contraseña no cumple con todos los requisitos de seguridad.';
@@ -882,26 +946,39 @@
       return;
     }
 
-    const newUser = { id: `u_${Date.now()}`, name, email, city, country, pass };
-    auth.users.push(newUser);
-    store.set('traza.users', auth.users);
+    try {
+      // 1. Firebase Authentication crea la cuenta (la contraseña se guarda cifrada en Firebase)
+      const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
+      const uid = cred.user.uid;
+      // 2. Firestore guarda el perfil, usando el mismo uid como ID del documento
+      await setDoc(doc(db, 'usuarios', uid), {
+        name, email, city, country,
+        inscritas: [],
+        createdAt: serverTimestamp()
+      });
+      auth.user = { id: uid, name, email, city, country };
+      state.joined = new Set();
+    } catch (error) {
+      console.error(error);
+      errEl.textContent = mensajeError(error.code);
+      return;
+    }
 
-    auth.user = { id: newUser.id, name: newUser.name, email: newUser.email, city: newUser.city, country: newUser.country };
-    store.set('traza.user', auth.user);
     updateAuthHeaderUI();
     closeAuthModal();
     toast(`¡Cuenta creada con éxito! Hola, ${auth.user.name}.`);
-    renderCommunitySection();
+    renderAllSections();
     auth.executePendingAction();
   });
 
   if (btnNavLogout) {
-    btnNavLogout.addEventListener('click', () => {
+    btnNavLogout.addEventListener('click', async () => {
+      await signOut(fbAuth);
       auth.user = null;
-      store.remove('traza.user');
+      state.joined = new Set();
       updateAuthHeaderUI();
       toast('Has cerrado tu sesión.');
-      renderCommunitySection();
+      renderAllSections();
     });
   }
 
@@ -996,6 +1073,40 @@
   applyTheme(initialTheme);
   updateAuthHeaderUI();
   renderAllSections();
+
+  // Firebase recuerda la sesión: al recargar la página avisa si había alguien conectado
+  onAuthStateChanged(fbAuth, async (fbUser) => {
+    if (fbUser) {
+      if (auth.user?.id !== fbUser.uid) {
+        try {
+          // Si el perfil aún no existe (registro en curso), el formulario se encarga
+          if (!(await cargarPerfil(fbUser.uid))) return;
+        } catch (error) {
+          console.error(error);
+          return;
+        }
+      }
+    } else {
+      auth.user = null;
+      state.joined = new Set();
+    }
+    updateAuthHeaderUI();
+    renderAllSections();
+  });
+
+  // Escucha la colección "rutas" en tiempo real: cada vez que alguien crea una ruta
+  // o se inscribe, Firestore envía los datos nuevos y se vuelven a dibujar las tarjetas
+  const rutasQuery = query(collection(db, 'rutas'), orderBy('createdAt', 'desc'));
+  onSnapshot(rutasQuery, (snap) => {
+    state.saved = snap.docs.map((d) => {
+      const data = d.data();
+      return { ...data, id: d.id, pts: fromFirestorePts(data.pts) };
+    });
+    renderAllSections();
+  }, (error) => {
+    console.error(error);
+    toast('No se pudieron cargar las rutas de la comunidad.');
+  });
 
   if (typeof L === 'undefined') {
     $('#map').innerHTML = '<p class="map-error">No se pudo cargar el mapa. Revisa los archivos locales y recarga la página.</p>';
